@@ -3,9 +3,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.10.35122.118
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "alex_project", "alex_project.csproj", "{B9180247-5DF0-4777-8E22-18D6CE3C0D84}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "alex_project", "alex_project.csproj", "{B9180247-5DF0-4777-8E22-18D6CE3C0D84}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LegoClassLibrary", "..\LegoClassLibrary\LegoClassLibrary.csproj", "{88AF494D-AA4E-4C6A-B0D4-1E6359C1CE61}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LegoClassLibrary", "..\LegoClassLibrary\LegoClassLibrary.csproj", "{88AF494D-AA4E-4C6A-B0D4-1E6359C1CE61}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "..\Tests\Tests.csproj", "{7E39509D-B79D-4668-B336-482E641E8B3C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +23,10 @@ Global
 		{88AF494D-AA4E-4C6A-B0D4-1E6359C1CE61}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{88AF494D-AA4E-4C6A-B0D4-1E6359C1CE61}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{88AF494D-AA4E-4C6A-B0D4-1E6359C1CE61}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7E39509D-B79D-4668-B336-482E641E8B3C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7E39509D-B79D-4668-B336-482E641E8B3C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7E39509D-B79D-4668-B336-482E641E8B3C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7E39509D-B79D-4668-B336-482E641E8B3C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
