@@ -7,18 +7,24 @@
 - **אב טיפוס (פרוטוטיפ)** – חתימת הפעולה ב-C# (טענת כניסה / טענת יציאה).
 - **שאילתת SQL** – כתובה בתחביר Microsoft Access (קובץ `ido_gav_project.accdb`).
 
-**איפה זה בקוד:** כל השאילתות ממומשות בתיקייה `DAL/` בפרויקט:
+**איפה זה בקוד:** כל השאילתות ממומשות ב-ORM של הפרויקט (תיקייה `ORM/`). מעל כל אב טיפוס מצוין באיזו מחלקה הוא נמצא. הסבר מלא על מבנה ה-ORM נמצא ב-[ORM.md](ORM.md).
 
-| קובץ | מה יש בו | מסכים |
-|---|---|---|
-| `DAL/DBHelper.cs` | חיבור ל-Access והרצת שאילתות (ExecuteList / ExecuteScalar / ExecuteNonQuery / ExecuteInsertAndGetId) | – |
-| `DAL/ProductsDAL.cs` | מוצרים | 1, 2, 6.4, 9.3, 11, 12, 13, 16 |
-| `DAL/CategoriesDAL.cs` | קטגוריות | 1.2, 13.1, 14 |
-| `DAL/UsersDAL.cs` | משתמשים | 3, 4, 5, 10, 15.8 |
-| `DAL/CartDAL.cs` | עגלת קניות | 6, 7.2 |
-| `DAL/OrdersDAL.cs` | הזמנות, פריטי הזמנה וסטטוסים | 7, 8, 9, 11, 15 |
+| מחלקה | מסכים |
+|---|---|
+| `ProductsRepository` | 1, 2, 6.4, 7.6, 9.3, 11.1, 11.3, 12, 13, 15.6, 16 |
+| `CategoriesRepository` | 1.2, 13.1, 14 |
+| `UsersRepository` | 3, 4, 5, 10, 15.8 |
+| `CartItemsRepository` | 6, 7.2, 7.7 |
+| `OrdersRepository` | 7.3, 8.1, 9.1, 11.2, 11.4, 11.5, 15 |
+| `OrderItemsRepository` | 7.5, 8.2, 9.2, 9.4, 15.3 |
+| `OrderStatusRepository` | 15.4 |
+| `RepositoryUOW` | פעולות שנוגעות בכמה טבלאות: 6.5 הוספה לעגלה, 7 ביצוע הזמנה, 15.6 ביטול הזמנה |
 
-שימוש לדוגמה: `List<Products> list = ProductsDAL.GetProductsByCategory(2);`
+שימוש לדוגמה:
+```csharp
+using RepositoryUOW uow = new RepositoryUOW();
+List<Products> list = uow.ProductsRepository.GetByCategory(2);
+```
 
 > **פרמטרים:** בשאילתות מופיעים פרמטרים בשם `@Name` כדי שיהיה ברור מה נכנס לכל מקום.
 > ב-`OleDb` הפרמטרים נקשרים **לפי הסדר** שבו הם מופיעים בשאילתה (לא לפי השם), לכן יש להוסיף אותם ל-`OleDbCommand` באותו הסדר.
@@ -82,7 +88,8 @@
 
 **1.1 הצגת רשימת המוצרים**
 ```csharp
-public static List<Products> GetAllProducts()
+// ProductsRepository
+public List<Products> GetAll()
 ```
 ```sql
 SELECT productID, categoryId, ProductName, Price, StoceQuantity, ImageUrl
@@ -94,7 +101,8 @@ ORDER BY ProductName;
 
 **1.2 שליפת הקטגוריות לתפריט הסינון**
 ```csharp
-public static List<Categories> GetAllCategories()
+// CategoriesRepository
+public List<Categories> GetAll()
 ```
 ```sql
 SELECT CategoryId, CategoryName, Description
@@ -104,7 +112,8 @@ ORDER BY CategoryName;
 
 **1.3 סינון מוצרים לפי קטגוריה**
 ```csharp
-public static List<Products> GetProductsByCategory(int categoryId)
+// ProductsRepository
+public List<Products> GetByCategory(int categoryId)
 ```
 ```sql
 SELECT productID, categoryId, ProductName, Price, StoceQuantity, ImageUrl
@@ -115,7 +124,8 @@ ORDER BY ProductName;
 
 **1.4 סינון מוצרים לפי טווח מחירים**
 ```csharp
-public static List<Products> GetProductsByPriceRange(decimal minPrice, decimal maxPrice)
+// ProductsRepository
+public List<Products> GetByPriceRange(decimal minPrice, decimal maxPrice)
 ```
 ```sql
 SELECT productID, categoryId, ProductName, Price, StoceQuantity, ImageUrl
@@ -126,7 +136,8 @@ ORDER BY Price;
 
 **1.5 סינון משולב – קטגוריה + טווח מחירים**
 ```csharp
-public static List<Products> GetProductsByCategoryAndPrice(int categoryId, decimal minPrice, decimal maxPrice)
+// ProductsRepository
+public List<Products> GetByCategoryAndPrice(int categoryId, decimal minPrice, decimal maxPrice)
 ```
 ```sql
 SELECT productID, categoryId, ProductName, Price, StoceQuantity, ImageUrl
@@ -138,7 +149,8 @@ ORDER BY Price;
 
 **1.6 חיפוש מוצר לפי שם**
 ```csharp
-public static List<Products> SearchProductsByName(string text)
+// ProductsRepository
+public List<Products> SearchByName(string text)
 ```
 ```sql
 SELECT productID, categoryId, ProductName, Price, StoceQuantity, ImageUrl
@@ -150,7 +162,8 @@ ORDER BY ProductName;
 
 **1.7 טווח המחירים הקיים (לגבולות של מסנן המחיר)**
 ```csharp
-public static (decimal Min, decimal Max) GetPriceBounds()
+// ProductsRepository
+public (decimal Min, decimal Max) GetPriceBounds()
 ```
 ```sql
 SELECT MIN(Price) AS MinPrice, MAX(Price) AS MaxPrice
@@ -164,7 +177,8 @@ FROM Products;
 
 **2.1 שליפת הפרטים המלאים של מוצר נבחר + הקטגוריה שלו**
 ```csharp
-public static ProductDetailsViewModel? GetProductDetails(int productId)
+// ProductsRepository
+public ProductDetailsViewModel? GetDetails(int productId)
 ```
 ```sql
 SELECT p.productID, p.categoryId, p.ProductName, p.Price, p.StoceQuantity, p.ImageUrl,
@@ -175,7 +189,8 @@ WHERE p.productID = @ProductId;
 
 **2.2 מוצרים נוספים מאותה קטגוריה (המשך ניווט)**
 ```csharp
-public static List<Products> GetRelatedProducts(int categoryId, int productId)
+// ProductsRepository
+public List<Products> GetRelated(int categoryId, int productId)
 ```
 ```sql
 SELECT TOP 4 productID, categoryId, ProductName, Price, StoceQuantity, ImageUrl
@@ -193,7 +208,8 @@ ORDER BY productID DESC;
 
 **3.1 בדיקה שהאימייל פנוי**
 ```csharp
-public static bool IsEmailExists(string email)
+// UsersRepository
+public bool IsEmailExists(string email)
 ```
 ```sql
 SELECT COUNT(*) FROM Users WHERE Email = @Email;
@@ -201,7 +217,8 @@ SELECT COUNT(*) FROM Users WHERE Email = @Email;
 
 **3.2 בדיקה ששם המשתמש פנוי**
 ```csharp
-public static bool IsUserNameExists(string userName)
+// UsersRepository
+public bool IsUserNameExists(string userName)
 ```
 ```sql
 SELECT COUNT(*) FROM Users WHERE UserName = @UserName;
@@ -209,7 +226,8 @@ SELECT COUNT(*) FROM Users WHERE UserName = @UserName;
 
 **3.3 הוספת משתמש חדש** (הסיסמה מגובבת ב-PBKDF2 ב-C# לפני השמירה – לא שומרים טקסט גלוי)
 ```csharp
-public static int InsertUser(Users user)   // מחזיר את ה-UserId החדש
+// UsersRepository
+public bool Create(Users model)   // אחרי ההוספה model.UserId מכיל את המזהה החדש
 ```
 ```sql
 INSERT INTO Users (UserName, Email, PasswordHash, FullName, Phone, Address, IsAdmin)
@@ -230,7 +248,8 @@ SELECT @@IDENTITY;
 
 **4.1 שליפת המשתמש לפי אימייל**
 ```csharp
-public static Users? GetUserByEmail(string email)
+// UsersRepository
+public Users? GetByEmail(string email)
 ```
 ```sql
 SELECT UserId, UserName, Email, PasswordHash, FullName, Phone, Address, IsAdmin
@@ -247,7 +266,8 @@ WHERE Email = @Email;
 
 **5.1 צפייה בפרטי הפרופיל**
 ```csharp
-public static Users? GetUserById(int userId)
+// UsersRepository
+public Users? GetById(int id)
 ```
 ```sql
 SELECT UserId, UserName, Email, PasswordHash, FullName, Phone, Address, IsAdmin
@@ -257,7 +277,8 @@ WHERE UserId = @UserId;
 
 **5.2 בדיקה שהאימייל החדש לא תפוס ע"י משתמש אחר**
 ```csharp
-public static bool IsEmailTakenByOther(string email, int userId)
+// UsersRepository
+public bool IsEmailTakenByOther(string email, int userId)
 ```
 ```sql
 SELECT COUNT(*) FROM Users WHERE Email = @Email AND UserId <> @UserId;
@@ -265,7 +286,8 @@ SELECT COUNT(*) FROM Users WHERE Email = @Email AND UserId <> @UserId;
 
 **5.3 עדכון פרטים אישיים**
 ```csharp
-public static bool UpdateUserDetails(Users user)
+// UsersRepository
+public bool Update(Users model)
 ```
 ```sql
 UPDATE Users
@@ -275,7 +297,8 @@ WHERE UserId = @UserId;
 
 **5.4 עדכון כתובת למשלוח**
 ```csharp
-public static bool UpdateShippingAddress(int userId, string address)
+// UsersRepository
+public bool UpdateShippingAddress(int userId, string address)
 ```
 ```sql
 UPDATE Users SET Address = @Address WHERE UserId = @UserId;
@@ -283,7 +306,8 @@ UPDATE Users SET Address = @Address WHERE UserId = @UserId;
 
 **5.5 שינוי סיסמה** (הגיבוב החדש מחושב ב-C#)
 ```csharp
-public static bool UpdatePassword(int userId, string newPasswordHash)
+// UsersRepository
+public bool UpdatePassword(int userId, string newPasswordHash)
 ```
 ```sql
 UPDATE Users SET PasswordHash = @PasswordHash WHERE UserId = @UserId;
@@ -296,7 +320,8 @@ UPDATE Users SET PasswordHash = @PasswordHash WHERE UserId = @UserId;
 
 **6.1 צפייה בתכולת העגלה**
 ```csharp
-public static List<CartItem> GetCartItems(int userId)
+// CartItemsRepository
+public List<CartItem> GetByUser(int userId)
 ```
 ```sql
 SELECT ci.CartItemId, ci.UserId, ci.ProductId, ci.Quantity,
@@ -308,7 +333,8 @@ WHERE ci.UserId = @UserId;
 
 **6.2 סכום העגלה**
 ```csharp
-public static decimal GetCartTotal(int userId)
+// CartItemsRepository
+public decimal GetTotal(int userId)
 ```
 ```sql
 SELECT SUM(ci.Quantity * p.Price) AS CartTotal
@@ -318,7 +344,8 @@ WHERE ci.UserId = @UserId;
 
 **6.3 בדיקה אם המוצר כבר בעגלה** (אם כן – מעדכנים כמות במקום להוסיף שורה)
 ```csharp
-public static CartItem? GetCartItemByProduct(int userId, int productId)
+// CartItemsRepository
+public CartItem? GetByProduct(int userId, int productId)
 ```
 ```sql
 SELECT CartItemId, UserId, ProductId, Quantity
@@ -328,7 +355,8 @@ WHERE UserId = @UserId AND ProductId = @ProductId;
 
 **6.4 בדיקת מלאי לפני הוספה** (עץ התהליכים: "הוספת מוצר לעגלה ובדיקת מלאי")
 ```csharp
-public static int GetProductStock(int productId)   // ProductsDAL; מחזיר -1 אם המוצר לא קיים
+// ProductsRepository
+public int GetStock(int productId)   // מחזיר -1 אם המוצר לא קיים
 ```
 ```sql
 SELECT StoceQuantity FROM Products WHERE productID = @ProductId;
@@ -336,7 +364,8 @@ SELECT StoceQuantity FROM Products WHERE productID = @ProductId;
 
 **6.5 הוספת מוצר לעגלה**
 ```csharp
-public static bool AddToCart(int userId, int productId, int quantity)   // false אם אין מספיק במלאי
+// RepositoryUOW
+public bool AddToCart(int userId, int productId, int quantity)   // false אם אין מספיק במלאי; משתמש ב-CartItemsRepository.Create
 ```
 > בקוד: קודם 6.3 – אם המוצר כבר בעגלה מגדילים את הכמות עם 6.6; אחר כך 6.4 – אם הכמות הכוללת גדולה מהמלאי מחזירים `false`; אחרת מוסיפים שורה:
 ```sql
@@ -346,7 +375,8 @@ VALUES (@UserId, @ProductId, @Quantity);
 
 **6.6 עדכון כמות של מוצר**
 ```csharp
-public static bool UpdateCartQuantity(int cartItemId, int userId, int quantity)
+// CartItemsRepository
+public bool Update(CartItem model)   // מעדכן Quantity לפי CartItemId + UserId
 ```
 ```sql
 UPDATE CartItem
@@ -356,7 +386,8 @@ WHERE CartItemId = @CartItemId AND UserId = @UserId;
 
 **6.7 הסרת מוצר מהעגלה**
 ```csharp
-public static bool RemoveFromCart(int cartItemId, int userId)
+// CartItemsRepository
+public bool RemoveFromCart(int cartItemId, int userId)
 ```
 ```sql
 DELETE FROM CartItem WHERE CartItemId = @CartItemId AND UserId = @UserId;
@@ -368,18 +399,20 @@ DELETE FROM CartItem WHERE CartItemId = @CartItemId AND UserId = @UserId;
 - **DFD:** D1 (נתוני תשלום) ← D2 (אישור הזמנה); בנוסף נוצרת הזמנה שתגיע למנהל ב-D4
 - **ViewModel:** `CheckoutViewModel` (`User`, `CartItems`, `Products`, `Order`, `OrderItems`)
 
-כל שלבי 7.2–7.7 מתבצעים בפעולה אחת ב-`OrdersDAL`, ושלבים 7.3–7.7 רצים בתוך **טרנזקציה אחת** (`OleDbTransaction`): אם שלב נכשל – `Rollback` ושום דבר לא נשמר.
+כל שלבי 7.2–7.7 מתבצעים בפעולה אחת ב-`RepositoryUOW`, ושלבים 7.3–7.7 רצים בתוך **טרנזקציה אחת** (`OleDbTransaction`): אם שלב נכשל – `Rollback` ושום דבר לא נשמר.
 ```csharp
-public static int PlaceOrder(int userId, string shippingAddress, out string errorMessage)
+// RepositoryUOW
+public int PlaceOrder(int userId, string shippingAddress, out string errorMessage)
 // מחזיר את מספר ההזמנה החדשה, או 0 אם נכשל (errorMessage מסביר: חוסר מלאי / עגלה ריקה)
 ```
-בתוך הטרנזקציה מחושבים גם סכום העגלה ומספר השורות בה (כמו 6.2, עם `COUNT(*)`). השלבים הפנימיים:
+בתוך הטרנזקציה נבדקים גם מספר השורות בעגלה (`CartItemsRepository.CountByUser`) וסכום העגלה (6.2). השלבים הפנימיים:
 
 **7.1 טעינת פרטי הלקוח וכתובת ברירת המחדל** – שאילתה 5.1 (`GetUserById`). **תכולת העגלה והסכום** – שאילתות 6.1 ו-6.2.
 
 **7.2 בדיקת זמינות מלאי לפני רכישה** – מחזירה את המוצרים שאין מהם מספיק. אם חזרה שורה אחת או יותר – עוצרים ומציגים הודעה.
 ```csharp
-public static List<CartItem> GetOutOfStockCartItems(int userId)
+// CartItemsRepository
+public List<CartItem> GetOutOfStock(int userId)
 ```
 ```sql
 SELECT ci.CartItemId, ci.UserId, ci.ProductId, ci.Quantity,
@@ -391,7 +424,7 @@ WHERE ci.UserId = @UserId AND ci.Quantity > p.StoceQuantity;
 **7.3 יצירת ההזמנה** (אחרי שסימולציית התשלום אושרה ב-C#; סטטוס 2 = Payment Approved)
 ```sql
 INSERT INTO Orders (UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId)
-VALUES (@UserId, Now(), @TotalAmount, @ShippingAddress, 2);
+VALUES (@UserId, Now(), @TotalAmount, @ShippingAddress, @OrderStatusId);
 ```
 
 **7.4 קבלת מספר ההזמנה שנוצרה**
@@ -416,9 +449,10 @@ WHERE CartItem.UserId = @UserId
 ```
 > אם מספר השורות שעודכנו קטן ממספר השורות בעגלה – מישהו קנה את המוצר באותו רגע ⇒ `Rollback`.
 
-**7.7 ריקון העגלה** (קיימת גם כפעולה נפרדת ב-`CartDAL`, לכפתור "רוקן עגלה")
+**7.7 ריקון העגלה** (קיימת גם כפעולה נפרדת, לכפתור "רוקן עגלה")
 ```csharp
-public static bool ClearCart(int userId)
+// CartItemsRepository
+public int ClearCart(int userId)
 ```
 ```sql
 DELETE FROM CartItem WHERE UserId = @UserId;
@@ -431,7 +465,8 @@ DELETE FROM CartItem WHERE UserId = @UserId;
 
 **8.1 כותרת ההזמנה**
 ```csharp
-public static Orders? GetOrderById(int orderId, int userId)
+// OrdersRepository
+public Orders? GetByIdForUser(int orderId, int userId)
 ```
 ```sql
 SELECT OrderId, UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId
@@ -448,7 +483,8 @@ WHERE OrderId = @OrderId AND UserId = @UserId;
 
 **9.1 רשימת ההזמנות האישיות**
 ```csharp
-public static List<Orders> GetOrdersByUser(int userId)
+// OrdersRepository
+public List<Orders> GetByUser(int userId)
 ```
 ```sql
 SELECT OrderId, UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId
@@ -459,7 +495,8 @@ ORDER BY OrderDate DESC, OrderId DESC;
 
 **9.2 צפייה בפרטי הזמנה (המוצרים שבה)**
 ```csharp
-public static List<OrderItems> GetOrderItems(int orderId, int userId)
+// OrderItemsRepository
+public List<OrderItems> GetByOrderForUser(int orderId, int userId)
 ```
 ```sql
 SELECT oi.OrderId, oi.ProductId, oi.Quantity, oi.UnitPrice
@@ -470,7 +507,8 @@ WHERE oi.OrderId = @OrderId AND o.UserId = @UserId;
 
 **9.3 המוצרים שהופיעו בהזמנות של הלקוח** (לרשימת `Products` ב-ViewModel – שם ותמונה לכל שורה)
 ```csharp
-public static List<Products> GetProductsInUserOrders(int userId)   // ProductsDAL
+// ProductsRepository
+public List<Products> GetInUserOrders(int userId)
 ```
 ```sql
 SELECT DISTINCT p.productID, p.categoryId, p.ProductName, p.Price, p.StoceQuantity, p.ImageUrl
@@ -481,7 +519,8 @@ WHERE o.UserId = @UserId;
 
 **9.4 כל פריטי ההזמנות של הלקוח** (לרשימת `OrderItems` ב-ViewModel)
 ```csharp
-public static List<OrderItems> GetAllOrderItemsByUser(int userId)
+// OrderItemsRepository
+public List<OrderItems> GetByUser(int userId)
 ```
 ```sql
 SELECT oi.OrderId, oi.ProductId, oi.Quantity, oi.UnitPrice
@@ -500,7 +539,8 @@ WHERE o.UserId = @UserId;
 
 **10.1 שליפת מנהל לפי אימייל + אימות הרשאה**
 ```csharp
-public static Users? GetAdminByEmail(string email)
+// UsersRepository
+public Users? GetAdminByEmail(string email)
 ```
 ```sql
 SELECT UserId, UserName, Email, PasswordHash, FullName, Phone, Address, IsAdmin
@@ -516,7 +556,8 @@ WHERE Email = @Email AND IsAdmin = True;
 
 **11.1 מספר המוצרים בקטלוג**
 ```csharp
-public static int CountProducts()
+// ProductsRepository
+public int Count()
 ```
 ```sql
 SELECT COUNT(*) FROM Products;
@@ -524,7 +565,8 @@ SELECT COUNT(*) FROM Products;
 
 **11.2 מספר ההזמנות הפתוחות (שעוד לא נשלחו)**
 ```csharp
-public static int CountOpenOrders()
+// OrdersRepository
+public int CountOpen()
 ```
 ```sql
 SELECT COUNT(*) FROM Orders WHERE OrderStatusId IN (1, 2, 3, 4, 10);
@@ -532,7 +574,8 @@ SELECT COUNT(*) FROM Orders WHERE OrderStatusId IN (1, 2, 3, 4, 10);
 
 **11.3 מספר המוצרים במלאי נמוך** (לתג ההתראה)
 ```csharp
-public static int CountLowStock(int threshold)
+// ProductsRepository
+public int CountLowStock(int threshold)
 ```
 ```sql
 SELECT COUNT(*) FROM Products WHERE StoceQuantity <= @Threshold;
@@ -540,16 +583,18 @@ SELECT COUNT(*) FROM Products WHERE StoceQuantity <= @Threshold;
 
 **11.4 סך ההכנסות** (ללא הזמנות שבוטלו או הוחזרו)
 ```csharp
-public static decimal GetTotalRevenue()
+// OrdersRepository
+public decimal GetTotalRevenue()
 ```
 ```sql
 SELECT SUM(TotalAmount) FROM Orders WHERE OrderStatusId NOT IN (@Cancelled, @Refunded);
 ```
-> בקוד מועברים הערכים 8 (Cancelled) ו-9 (Refunded). ב-Access אין הערות `--` בתוך SQL.
+> בקוד מועברים הערכים `OrdersRepository.StatusCancelled` (8) ו-`StatusRefunded` (9). ב-Access אין הערות `--` בתוך SQL.
 
 **11.5 התראה אסינכרונית על הזמנות חדשות** – ה-WPF בודק ברקע (Timer / `Task`) אם נוספו הזמנות מאז הבדיקה הקודמת
 ```csharp
-public static Task<List<Orders>> GetNewOrdersAsync(int lastSeenOrderId)
+// OrdersRepository
+public List<Orders> GetNewOrders(int lastSeenOrderId)   // ה-WPF קורא לה ברקע עם Task.Run
 ```
 ```sql
 SELECT OrderId, UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId
@@ -569,7 +614,8 @@ ORDER BY OrderId;
 
 **12.3 עדכון מחיר וכמות במלאי** (עריכה מהירה בטבלה)
 ```csharp
-public static bool UpdatePriceAndStock(int productId, decimal price, int stockQuantity)
+// ProductsRepository
+public bool UpdatePriceAndStock(int productId, decimal price, int stockQuantity)
 ```
 ```sql
 UPDATE Products
@@ -579,7 +625,8 @@ WHERE productID = @ProductId;
 
 **12.4 בדיקה אם המוצר הופיע בהזמנות** (לפני מחיקה)
 ```csharp
-public static bool IsProductInOrders(int productId)
+// ProductsRepository
+public bool IsInOrders(int productId)
 ```
 ```sql
 SELECT COUNT(*) FROM OrderItems WHERE ProductId = @ProductId;
@@ -588,7 +635,8 @@ SELECT COUNT(*) FROM OrderItems WHERE ProductId = @ProductId;
 
 **12.5 מחיקת מוצר מהקטלוג** (קודם מסירים אותו מעגלות, ואז מוחקים)
 ```csharp
-public static bool DeleteProduct(int productId)   // false אם המוצר כבר נמכר (בודק קודם את 12.4)
+// ProductsRepository
+public bool Delete(int id)   // false אם המוצר כבר נמכר (בודק קודם את 12.4)
 ```
 ```sql
 DELETE FROM CartItem WHERE ProductId = @ProductId;
@@ -606,7 +654,8 @@ DELETE FROM Products WHERE productID = @ProductId;
 
 **13.2 טעינת מוצר לעריכה**
 ```csharp
-public static Products? GetProductById(int productId)
+// ProductsRepository
+public Products? GetById(int id)
 ```
 ```sql
 SELECT productID, categoryId, ProductName, Price, StoceQuantity, ImageUrl
@@ -616,7 +665,8 @@ WHERE productID = @ProductId;
 
 **13.3 בדיקה ששם המוצר לא קיים כבר**
 ```csharp
-public static bool IsProductNameExists(string productName, int productId)
+// ProductsRepository
+public bool IsNameExists(string productName, int productId)
 ```
 ```sql
 SELECT COUNT(*) FROM Products
@@ -626,7 +676,8 @@ WHERE ProductName = @ProductName AND productID <> @ProductId;
 
 **13.4 הוספת מוצר חדש** (הקובץ נשמר בתיקיית התמונות בשרת, ונשמר רק הנתיב)
 ```csharp
-public static int InsertProduct(Products product)   // מחזיר ProductId
+// ProductsRepository
+public bool Create(Products model)   // אחרי ההוספה model.productId מכיל את המזהה החדש
 ```
 ```sql
 INSERT INTO Products (categoryId, ProductName, Price, StoceQuantity, ImageUrl)
@@ -638,7 +689,8 @@ SELECT @@IDENTITY;
 
 **13.5 עדכון מוצר קיים**
 ```csharp
-public static bool UpdateProduct(Products product)
+// ProductsRepository
+public bool Update(Products model)
 ```
 ```sql
 UPDATE Products
@@ -649,7 +701,8 @@ WHERE productID = @ProductId;
 
 **13.6 העלאת / החלפת תמונת מוצר**
 ```csharp
-public static bool UpdateProductImage(int productId, string imageUrl)
+// ProductsRepository
+public bool UpdateImage(int productId, string imageUrl)
 ```
 ```sql
 UPDATE Products SET ImageUrl = @ImageUrl WHERE productID = @ProductId;
@@ -662,7 +715,8 @@ UPDATE Products SET ImageUrl = @ImageUrl WHERE productID = @ProductId;
 
 **14.1 הצגת רשימת הקטגוריות + מספר המוצרים בכל אחת**
 ```csharp
-public static List<(Categories Category, int ProductsCount)> GetCategoriesWithCount()
+// CategoriesRepository
+public List<(Categories Category, int ProductsCount)> GetAllWithProductsCount()
 ```
 ```sql
 SELECT c.CategoryId, c.CategoryName, c.Description,
@@ -673,7 +727,8 @@ ORDER BY c.CategoryName;
 
 **14.2 בדיקה ששם הקטגוריה לא קיים**
 ```csharp
-public static bool IsCategoryNameExists(string categoryName, int categoryId)
+// CategoriesRepository
+public bool IsNameExists(string categoryName, int categoryId)
 ```
 ```sql
 SELECT COUNT(*) FROM Categories
@@ -682,7 +737,8 @@ WHERE CategoryName = @CategoryName AND CategoryId <> @CategoryId;
 
 **14.3 הוספת קטגוריה**
 ```csharp
-public static int InsertCategory(Categories category)   // מחזיר CategoryId (בעזרת SELECT @@IDENTITY)
+// CategoriesRepository
+public bool Create(Categories model)   // אחרי ההוספה model.CategoryId מכיל את המזהה החדש
 ```
 ```sql
 INSERT INTO Categories (CategoryName, Description)
@@ -691,7 +747,8 @@ VALUES (@CategoryName, @Description);
 
 **14.4 עדכון פרטי קטגוריה**
 ```csharp
-public static bool UpdateCategory(Categories category)
+// CategoriesRepository
+public bool Update(Categories model)
 ```
 ```sql
 UPDATE Categories
@@ -701,7 +758,8 @@ WHERE CategoryId = @CategoryId;
 
 **14.5 בדיקה אם יש מוצרים בקטגוריה** (לפני מחיקה)
 ```csharp
-public static int CountProductsInCategory(int categoryId)
+// CategoriesRepository
+public int CountProducts(int categoryId)
 ```
 ```sql
 SELECT COUNT(*) FROM Products WHERE categoryId = @CategoryId;
@@ -709,7 +767,8 @@ SELECT COUNT(*) FROM Products WHERE categoryId = @CategoryId;
 
 **14.6 מחיקת קטגוריה** (רק אם 14.5 החזיר 0 – אחרת מוצגת הודעה להעביר את המוצרים קודם; גם ה-FK במסד חוסם מחיקה כזו)
 ```csharp
-public static bool DeleteCategory(int categoryId)   // false אם יש בה מוצרים
+// CategoriesRepository
+public bool Delete(int id)   // false אם יש בה מוצרים
 ```
 ```sql
 DELETE FROM Categories WHERE CategoryId = @CategoryId;
@@ -722,7 +781,8 @@ DELETE FROM Categories WHERE CategoryId = @CategoryId;
 
 **15.1 צפייה בתור ההזמנות הפתוחות – לפי סדר הגעה (FIFO)**
 ```csharp
-public static Queue<Orders> GetOpenOrdersQueue()
+// OrdersRepository
+public Queue<Orders> GetOpenOrdersQueue()
 ```
 ```sql
 SELECT OrderId, UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId
@@ -734,7 +794,8 @@ ORDER BY OrderDate ASC, OrderId ASC;
 
 **15.2 שליפת ההזמנה הבאה בתור (ראש התור)**
 ```csharp
-public static Orders? GetNextOrderInQueue()
+// OrdersRepository
+public Orders? GetNextInQueue()
 ```
 ```sql
 SELECT TOP 1 OrderId, UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId
@@ -745,7 +806,8 @@ ORDER BY OrderDate ASC, OrderId ASC;
 
 **15.3 בחירת הזמנה לטיפול – הפריטים שבה**
 ```csharp
-public static List<OrderItems> GetOrderItemsForAdmin(int orderId)
+// OrderItemsRepository
+public List<OrderItems> GetByOrder(int orderId)
 ```
 ```sql
 SELECT OrderId, ProductId, Quantity, UnitPrice
@@ -756,7 +818,8 @@ WHERE OrderId = @OrderId;
 
 **15.4 רשימת הסטטוסים האפשריים** (ל-ComboBox)
 ```csharp
-public static List<OrderStatus> GetAllOrderStatuses()
+// OrderStatusRepository
+public List<OrderStatus> GetAll()
 ```
 ```sql
 SELECT OrderStatusId, OrderStatusName FROM OrderStatus ORDER BY OrderStatusId;
@@ -764,7 +827,8 @@ SELECT OrderStatusId, OrderStatusName FROM OrderStatus ORDER BY OrderStatusId;
 
 **15.5 עדכון סטטוס ההזמנה** (למשל: 4 = Packing "נארז", 5 = Shipped "נשלח")
 ```csharp
-public static bool UpdateOrderStatus(int orderId, int orderStatusId)
+// OrdersRepository
+public bool UpdateStatus(int orderId, int orderStatusId)
 ```
 ```sql
 UPDATE Orders SET OrderStatusId = @OrderStatusId WHERE OrderId = @OrderId;
@@ -772,7 +836,8 @@ UPDATE Orders SET OrderStatusId = @OrderStatusId WHERE OrderId = @OrderId;
 
 **15.6 ביטול הזמנה – סטטוס Cancelled + החזרת הכמויות למלאי** (שתי השאילתות בטרנזקציה אחת)
 ```csharp
-public static bool CancelOrder(int orderId)   // false אם ההזמנה כבר בוטלה / הוחזרה
+// RepositoryUOW
+public bool CancelOrder(int orderId)   // false אם ההזמנה כבר בוטלה / הוחזרה; משתמש ב-OrdersRepository.MarkCancelled + ProductsRepository.RestoreStockForOrder
 ```
 ```sql
 UPDATE Orders SET OrderStatusId = 8
@@ -786,7 +851,8 @@ WHERE OrderItems.OrderId = @OrderId;
 
 **15.7 סינון הזמנות לפי סטטוס** (כל ההזמנות, כולל שנשלחו)
 ```csharp
-public static List<Orders> GetOrdersByStatus(int orderStatusId)
+// OrdersRepository
+public List<Orders> GetByStatus(int orderStatusId)
 ```
 ```sql
 SELECT OrderId, UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId
@@ -797,7 +863,8 @@ ORDER BY OrderDate DESC;
 
 **15.8 הלקוחות שיש להם הזמנות** (לרשימת `Users` ב-ViewModel – שם וטלפון של כל לקוח בתור)
 ```csharp
-public static List<Users> GetCustomersWithOrders()   // UsersDAL
+// UsersRepository
+public List<Users> GetCustomersWithOrders()
 ```
 ```sql
 SELECT DISTINCT u.UserId, u.UserName, u.Email, u.FullName, u.Phone, u.Address
@@ -811,7 +878,8 @@ FROM Users AS u INNER JOIN Orders AS o ON u.UserId = o.UserId;
 
 **16.1 צפייה במוצרים שדורשים חידוש מלאי**
 ```csharp
-public static List<Products> GetLowStockProducts(int threshold)
+// ProductsRepository
+public List<Products> GetLowStock(int threshold)
 ```
 ```sql
 SELECT productID, categoryId, ProductName, Price, StoceQuantity, ImageUrl
@@ -824,7 +892,8 @@ ORDER BY StoceQuantity ASC, ProductName;
 
 **16.3 מוצרים שאזלו לגמרי**
 ```csharp
-public static List<Products> GetOutOfStockProducts()
+// ProductsRepository
+public List<Products> GetOutOfStock()
 ```
 ```sql
 SELECT productID, categoryId, ProductName, Price, StoceQuantity, ImageUrl
@@ -835,7 +904,8 @@ ORDER BY ProductName;
 
 **16.4 חידוש מלאי מהיר** (הוספת כמות למלאי הקיים)
 ```csharp
-public static bool AddStock(int productId, int amountToAdd)
+// ProductsRepository
+public bool AddStock(int productId, int amountToAdd)
 ```
 ```sql
 UPDATE Products
