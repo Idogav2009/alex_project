@@ -8,6 +8,9 @@ namespace LegoClassLibrary.Models
         [Key]
         public int CartItemId { get; set; }
 
+        [Required(ErrorMessage = "User ID is required")]
+        public int UserId { get; set; }
+
         [Required(ErrorMessage = "Product ID is required")]
         public int ProductId { get; set; }
 

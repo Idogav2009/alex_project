@@ -26,6 +26,9 @@ namespace LegoClassLibrary.Models
         [IsraeliPhone(ErrorMessage = "Phone number must be a valid Israeli mobile number (e.g., 0501234567)")]
         public string Phone { get; set; } = string.Empty;
 
+        [StringLength(200, ErrorMessage = "Address cannot exceed 200 characters")]
+        public string Address { get; set; } = string.Empty;
+
         public bool IsAdmin { get; set; }
     }
 }
