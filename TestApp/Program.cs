@@ -144,12 +144,16 @@ namespace TestApp
             CartItem item = new CartItem { ProductId = product.productId, Quantity = 1 };
             CheckStatus("6. Add to cart", await client.PostAsJsonAsync("Registered/Cart", item), HttpStatusCode.OK);
             CheckStatus("6. Add a bad quantity", await client.PostAsJsonAsync("Registered/Cart", new CartItem { ProductId = product.productId, Quantity = 0 }), HttpStatusCode.BadRequest);
-            CheckStatus("6. Add more than the stock", await client.PutAsJsonAsync("Registered/Cart", new CartItem { ProductId = product.productId, Quantity = 100 }), HttpStatusCode.Conflict);
-            item.Quantity = 2;
-            CheckStatus("6. Change quantity", await client.PutAsJsonAsync("Registered/Cart", item), HttpStatusCode.OK);
+            CheckStatus("6. Add more than the stock", await client.PostAsJsonAsync("Registered/Cart", new CartItem { ProductId = product.productId, Quantity = 100 }), HttpStatusCode.Conflict);
             CartViewModel? cart = await client.GetFromJsonAsync<CartViewModel>("Registered/Cart");
+            item.CartItemId = cart!.CartItems[0].CartItemId;
+            item.Quantity = 2;
+            CheckStatus("6. Change quantity", await client.PostAsJsonAsync("Registered/Cart", item), HttpStatusCode.OK);
+            cart = await client.GetFromJsonAsync<CartViewModel>("Registered/Cart");
             Check("6. Cart total", cart!.TotalAmount == product.Price * 2);
-            CheckStatus("6. Remove from cart", await client.DeleteAsync("Registered/Cart?cartItemId=" + cart.CartItems[0].CartItemId), HttpStatusCode.OK);
+            CheckStatus("6. Remove from cart", await client.PostAsync("Registered/Cart?deleteId=" + item.CartItemId, null), HttpStatusCode.OK);
+            CheckStatus("6. Send an empty request", await client.PostAsync("Registered/Cart", null), HttpStatusCode.BadRequest);
+            item.CartItemId = 0;
             await client.PostAsJsonAsync("Registered/Cart", item);
 
             CheckoutViewModel? checkout = await client.GetFromJsonAsync<CheckoutViewModel>("Registered/Checkout");
@@ -175,6 +179,9 @@ namespace TestApp
             OrderHistoryViewModel? history = await client.GetFromJsonAsync<OrderHistoryViewModel>("Registered/OrderHistory");
             Check("9. Order history", history!.Orders.Count == 1);
             CheckStatus("A customer can't use admin actions", await client.GetAsync("Admin/Dashboard"), HttpStatusCode.Forbidden);
+
+            CheckStatus("4. Logout", await client.PostAsync("Registered/Login?logout=true", null), HttpStatusCode.OK);
+            CheckStatus("4. No access after logout", await client.GetAsync("Registered/Cart"), HttpStatusCode.Unauthorized);
             return orderId;
         }
 
@@ -206,28 +213,28 @@ namespace TestApp
 
             LowStockAlertsViewModel? lowStock = await client.GetFromJsonAsync<LowStockAlertsViewModel>("Admin/LowStock");
             Check("16. Low stock list", lowStock!.LowStockProducts.Any(p => p.productId == product.productId));
-            CheckStatus("16. Add stock", await client.PutAsync($"Admin/LowStock?productId={product.productId}&amountToAdd=20", null), HttpStatusCode.OK);
+            CheckStatus("16. Add stock", await client.PostAsync($"Admin/LowStock?productId={product.productId}&amountToAdd=20", null), HttpStatusCode.OK);
             Check("16. Stock went up", GetStock(product.productId) == 21);
 
             product.Price = 15;
-            CheckStatus("12. Change the price", await client.PutAsJsonAsync("Admin/Products", product), HttpStatusCode.OK);
+            CheckStatus("12. Change the price", await client.PostAsJsonAsync("Admin/Products", product), HttpStatusCode.OK);
             ProductsManagementViewModel? products = await client.GetFromJsonAsync<ProductsManagementViewModel>("Admin/Products?searchText=Test product");
             Check("12. Search a product", products!.Products.Count == 1 && products.Products[0].Price == 15);
-            CheckStatus("12. Delete a product", await client.DeleteAsync("Admin/Products?productId=" + product.productId), HttpStatusCode.OK);
+            CheckStatus("12. Delete a product", await client.PostAsync("Admin/Products?deleteId=" + product.productId, null), HttpStatusCode.OK);
 
             CategoriesManagementViewModel? categories = await client.GetFromJsonAsync<CategoriesManagementViewModel>("Admin/Categories");
             Check("14. Categories", categories!.Categories.Count > 0);
             response = await client.PostAsJsonAsync("Admin/Categories", new Categories { CategoryName = "Test category", Description = "Test" });
             CheckStatus("14. Add a category", response, HttpStatusCode.OK);
             int categoryId = await response.Content.ReadFromJsonAsync<int>();
-            CheckStatus("14. Delete a category", await client.DeleteAsync("Admin/Categories?categoryId=" + categoryId), HttpStatusCode.OK);
+            CheckStatus("14. Delete a category", await client.PostAsync("Admin/Categories?deleteId=" + categoryId, null), HttpStatusCode.OK);
 
             OrdersManagementViewModel? orders = await client.GetFromJsonAsync<OrdersManagementViewModel>("Admin/Orders");
             Check("15. Orders queue", orders!.Orders.Any(o => o.OrderId == orderId));
             OrderItems item = orders.OrderItems.First(i => i.OrderId == orderId);
             int stock = GetStock(item.ProductId);
-            CheckStatus("15. Change order status", await client.PutAsync($"Admin/Orders?orderId={orderId}&orderStatusId={OrdersRepository.StatusPacking}", null), HttpStatusCode.OK);
-            CheckStatus("15. Cancel an order", await client.PutAsync($"Admin/Orders?orderId={orderId}&orderStatusId={OrdersRepository.StatusCancelled}", null), HttpStatusCode.OK);
+            CheckStatus("15. Change order status", await client.PostAsync($"Admin/Orders?orderId={orderId}&orderStatusId={OrdersRepository.StatusPacking}", null), HttpStatusCode.OK);
+            CheckStatus("15. Cancel an order", await client.PostAsync($"Admin/Orders?orderId={orderId}&orderStatusId={OrdersRepository.StatusCancelled}", null), HttpStatusCode.OK);
             Check("15. Items returned to stock", GetStock(item.ProductId) == stock + item.Quantity);
         }
 

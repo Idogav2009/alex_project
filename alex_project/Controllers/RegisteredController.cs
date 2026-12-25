@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace alex_project.Controllers
 {
     // Registered customer actions. One address for each screen, 4 to 9.
-    // GET returns the screen data. POST, PUT and DELETE send changes.
+    // GET returns the screen data. POST sends changes.
     // The user id comes from the login cookie, not from the request.
     [ApiController]
     [Route("api/[controller]/[action]")]
@@ -24,11 +24,19 @@ namespace alex_project.Controllers
 
         // ---------- Screen 4: login ----------
 
-        // Login. Returns the user id.
+        // Login. Returns the user id. With logout=true it logs out.
         [HttpPost]
         [AllowAnonymous]
-        public async Task<ActionResult<int>> Login(LoginViewModel viewModel)
+        public async Task<ActionResult<int>> Login(LoginViewModel? viewModel = null, bool logout = false)
         {
+            if (logout)
+            {
+                await HttpContext.SignOutAsync();
+                return Ok();
+            }
+            if (viewModel == null)
+                return BadRequest("Email and password are required");
+
             using RepositoryUOW uow = new RepositoryUOW();
 
             Users? user = uow.UsersRepository.GetByEmail(viewModel.Email);
@@ -40,15 +48,6 @@ namespace alex_project.Controllers
             identity.AddClaim(new Claim(ClaimTypes.Role, "Registered"));
             await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
             return user.UserId;
-        }
-
-        // Logout.
-        [HttpDelete]
-        [ActionName("Login")]
-        public async Task<IActionResult> Logout()
-        {
-            await HttpContext.SignOutAsync();
-            return Ok();
         }
 
         // ---------- Screen 5: profile ----------
@@ -114,10 +113,17 @@ namespace alex_project.Controllers
             };
         }
 
-        // Adds a product to the cart. If it is already there, the quantity grows.
+        // CartItemId 0 adds a product, other id changes its quantity. deleteId removes a product.
         [HttpPost]
-        public IActionResult Cart(CartItem item)
+        public IActionResult Cart(CartItem? item = null, int deleteId = 0)
         {
+            if (deleteId != 0)
+                return RemoveFromCart(deleteId);
+            if (item == null)
+                return BadRequest("Product is required");
+            if (item.CartItemId != 0)
+                return UpdateCart(item);
+
             using RepositoryUOW uow = new RepositoryUOW();
 
             if (uow.ProductsRepository.GetById(item.ProductId) == null)
@@ -128,14 +134,12 @@ namespace alex_project.Controllers
         }
 
         // Changes the quantity of a product in the cart.
-        [HttpPut]
-        [ActionName("Cart")]
-        public IActionResult UpdateCart(CartItem item)
+        private IActionResult UpdateCart(CartItem item)
         {
             using RepositoryUOW uow = new RepositoryUOW();
 
             CartItem? existing = uow.CartItemsRepository.GetByProduct(CurrentUserId, item.ProductId);
-            if (existing == null)
+            if (existing == null || existing.CartItemId != item.CartItemId)
                 return NotFound("Product is not in the cart");
             if (uow.ProductsRepository.GetStock(item.ProductId) < item.Quantity)
                 return Conflict("Not enough stock");
@@ -146,9 +150,7 @@ namespace alex_project.Controllers
         }
 
         // Removes a product from the cart.
-        [HttpDelete]
-        [ActionName("Cart")]
-        public IActionResult RemoveFromCart(int cartItemId)
+        private IActionResult RemoveFromCart(int cartItemId)
         {
             using RepositoryUOW uow = new RepositoryUOW();
 

@@ -80,11 +80,15 @@ namespace alex_project.Controllers
             };
         }
 
-        // Changes price and stock.
-        [HttpPut]
-        [ActionName("Products")]
-        public IActionResult UpdatePriceAndStock(Products product)
+        // Changes price and stock. deleteId deletes a product.
+        [HttpPost]
+        public IActionResult Products(Products? product = null, int deleteId = 0)
         {
+            if (deleteId != 0)
+                return DeleteProduct(deleteId);
+            if (product == null)
+                return BadRequest("Product is required");
+
             using RepositoryUOW uow = new RepositoryUOW();
 
             if (!uow.ProductsRepository.UpdatePriceAndStock(product.productId, product.Price, product.StoceQuantity))
@@ -92,9 +96,7 @@ namespace alex_project.Controllers
             return Ok();
         }
 
-        [HttpDelete]
-        [ActionName("Products")]
-        public IActionResult DeleteProduct(int productId)
+        private IActionResult DeleteProduct(int productId)
         {
             using RepositoryUOW uow = new RepositoryUOW();
 
@@ -157,10 +159,15 @@ namespace alex_project.Controllers
             };
         }
 
-        // Id 0 adds a new category, other id updates it. Returns the category id.
+        // Id 0 adds a new category, other id updates it. deleteId deletes a category.
         [HttpPost]
-        public ActionResult<int> Categories(Categories category)
+        public ActionResult<int> Categories(Categories? category = null, int deleteId = 0)
         {
+            if (deleteId != 0)
+                return DeleteCategory(deleteId);
+            if (category == null)
+                return BadRequest("Category is required");
+
             using RepositoryUOW uow = new RepositoryUOW();
 
             if (uow.CategoriesRepository.IsNameExists(category.CategoryName, category.CategoryId))
@@ -174,9 +181,7 @@ namespace alex_project.Controllers
             return category.CategoryId;
         }
 
-        [HttpDelete]
-        [ActionName("Categories")]
-        public IActionResult DeleteCategory(int categoryId)
+        private ActionResult DeleteCategory(int categoryId)
         {
             using RepositoryUOW uow = new RepositoryUOW();
 
@@ -207,9 +212,8 @@ namespace alex_project.Controllers
         }
 
         // Changes the order status. Cancelling also returns the items to stock.
-        [HttpPut]
-        [ActionName("Orders")]
-        public IActionResult UpdateOrderStatus(int orderId, int orderStatusId)
+        [HttpPost]
+        public IActionResult Orders(int orderId, int orderStatusId)
         {
             using RepositoryUOW uow = new RepositoryUOW();
 
@@ -244,9 +248,8 @@ namespace alex_project.Controllers
         }
 
         // Adds items to stock.
-        [HttpPut]
-        [ActionName("LowStock")]
-        public IActionResult AddStock(int productId, [Range(1, 10000)] int amountToAdd)
+        [HttpPost]
+        public IActionResult LowStock(int productId, [Range(1, 10000)] int amountToAdd)
         {
             using RepositoryUOW uow = new RepositoryUOW();
 
