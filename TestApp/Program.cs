@@ -104,7 +104,10 @@ namespace TestApp
 
             ProductDetailsViewModel? details = await client.GetFromJsonAsync<ProductDetailsViewModel>("Guest/GetProductDetails?productId=" + first.productId);
             Check("2. Product details", details!.Product.ProductName == first.ProductName);
-            CheckStatus("2. Product that does not exist", await client.GetAsync("Guest/GetProductDetails?productId=-1"), HttpStatusCode.NotFound);
+            HttpResponseMessage response = await client.GetAsync("Guest/GetProductDetails?productId=-1");
+            CheckStatus("2. Product that does not exist", response, HttpStatusCode.NotFound);
+            Check("2. Error message is JSON", response.Content.Headers.ContentType?.MediaType == "application/json"
+                && await response.Content.ReadFromJsonAsync<string>() == "Product not found");
 
             RegisterViewModel form = new RegisterViewModel
             {

@@ -1,5 +1,6 @@
 using LegoClassLibrary.ORM.DataAccess;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc.Formatters;
 
 // Access works only on Windows
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
@@ -18,9 +19,13 @@ namespace alex_project
 
             // Add services to the container.
 
-            // Only fields marked [Required] must be sent
             builder.Services.AddControllers(options =>
-                options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+            {
+                // Only fields marked [Required] must be sent
+                options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+                // Error messages are sent as JSON too, not as plain text
+                options.OutputFormatters.RemoveType<StringOutputFormatter>();
+            });
 
             // After login the client gets a cookie with the user id and role
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
