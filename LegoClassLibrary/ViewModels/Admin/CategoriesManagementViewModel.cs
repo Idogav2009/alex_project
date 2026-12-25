@@ -11,5 +11,8 @@ namespace LegoClassLibrary.ViewModels.Admin
     {
         public List<Categories> Categories { get; set; }
         public List<Products> Products { get; set; }
+
+        // הקטגוריה שמוסיפים או עורכים
+        public Categories EditedCategory { get; set; } = new Categories();
     }
 }

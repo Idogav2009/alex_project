@@ -13,5 +13,11 @@ namespace LegoClassLibrary.ViewModels.Admin
         public List<Categories> Categories { get; set; }
         public List<Orders> Orders { get; set; }
         public List<OrderItems> OrderItems { get; set; }
+
+        // כרטיסי הסיכום
+        public int ProductsCount { get; set; }
+        public int OpenOrdersCount { get; set; }
+        public int LowStockCount { get; set; }
+        public decimal TotalRevenue { get; set; }
     }
 }

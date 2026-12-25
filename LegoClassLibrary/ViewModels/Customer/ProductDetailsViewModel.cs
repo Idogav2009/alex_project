@@ -1,4 +1,5 @@
-﻿using LegoClassLibrary.Models;
+﻿using System.ComponentModel.DataAnnotations;
+using LegoClassLibrary.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,5 +12,12 @@ namespace LegoClassLibrary.ViewModels.Customer
     {
         public Products Product { get; set; }
         public Categories Category { get; set; }
+
+        // "מוצרים נוספים מהסדרה"
+        public List<Products> RelatedProducts { get; set; } = new List<Products>();
+
+        // הכמות שנבחרה להוספה לעגלה
+        [Range(1, 100, ErrorMessage = "Quantity must be between 1 and 100")]
+        public int Quantity { get; set; } = 1;
     }
 }

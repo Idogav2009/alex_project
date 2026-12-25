@@ -12,5 +12,8 @@ namespace LegoClassLibrary.ViewModels.Customer
         public List<Orders> Orders { get; set; }
         public List<OrderItems> OrderItems { get; set; }
         public List<Products> Products { get; set; }
+
+        // להצגת שם הסטטוס של כל הזמנה
+        public List<OrderStatus> OrderStatuses { get; set; } = new List<OrderStatus>();
     }
 }

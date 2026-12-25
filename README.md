@@ -10,7 +10,9 @@ alex_project.sln            קובץ ה-Solution – פותחים אותו ב-Vi
 App_Data/                   מסד הנתונים (Access): ido_gav_project.accdb
 alex_project/               Web API (ASP.NET Core)
 LegoClassLibrary/           ספריית מחלקות: Models, ViewModels, Attributes, ORM
-ProjectBook/                ספר הפרויקט (Word + PDF) והמסמך המקורי
+ProjectBook/                ספר הפרויקט (Word + PDF)
+  ActiveGear_SQL_Part1_UseCases.docx       משפטי SQL לכל Use Case, עם אבות-טיפוס
+  ActiveGear_SQL_Part2_Repositories.docx   משפטי SQL לכל פעולה ב-Repository
 ```
 
 ## מה צריך במחשב
