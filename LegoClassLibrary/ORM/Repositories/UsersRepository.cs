@@ -5,8 +5,8 @@ using LegoClassLibrary.ORM.Factory;
 namespace LegoClassLibrary.ORM.Repositories
 {
     /// <summary>
-    /// טבלת Users. מסכים: 3 הרשמה, 4 התחברות, 5 פרופיל, 10 התחברות מנהל, 15.8.
-    /// הסיסמה לא נבדקת ב-SQL: שולפים את PasswordHash ומאמתים PBKDF2 ב-C#.
+    /// Users table. Screens: 3 register, 4 login, 5 profile, 10 admin login, 15 orders.
+    /// The password is checked in C#, not in SQL.
     /// </summary>
     public class UsersRepository : Repository, IRepository<Users>
     {
@@ -16,7 +16,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- CRUD ----------
 
-        /// <summary>3.3 – הוספת לקוח חדש (PasswordHash כבר מגובב).</summary>
+        /// <summary>3.3 - Adds a user. The password is already hashed.</summary>
         public bool Create(Users model)
         {
             string sql = "INSERT INTO Users (UserName, Email, PasswordHash, FullName, Phone, Address, IsAdmin) " +
@@ -34,7 +34,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return true;
         }
 
-        /// <summary>5.3 – עדכון פרטים אישיים (בלי סיסמה והרשאות).</summary>
+        /// <summary>5.3 - Updates user details, without the password.</summary>
         public bool Update(Users model)
         {
             string sql = "UPDATE Users SET UserName = @UserName, Email = @Email, FullName = @FullName, Phone = @Phone " +
@@ -47,7 +47,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update(sql) > 0;
         }
 
-        /// <summary>מחיקת משתמש (רק אם אין לו הזמנות – אחרת ה-FK חוסם). קודם מרוקנים את העגלה שלו.</summary>
+        /// <summary>Deletes a user and the cart. Returns false if the user has orders.</summary>
         public bool Delete(int id)
         {
             dbContext.AddParameter("@UserId", id);
@@ -59,7 +59,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Delete("DELETE FROM Users WHERE UserId = @UserId") > 0;
         }
 
-        /// <summary>5.1 – פרטי הפרופיל.</summary>
+        /// <summary>5.1 - User by id.</summary>
         public Users? GetById(int id)
         {
             dbContext.AddParameter("@UserId", id);
@@ -71,34 +71,34 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadList($"SELECT {Columns} FROM Users ORDER BY FullName", modelsFactory.UsersCreator);
         }
 
-        // ---------- 3. הרשמה ----------
+        // ---------- 3. Register ----------
 
-        /// <summary>3.1 – האם האימייל כבר רשום.</summary>
+        /// <summary>3.1 - Checks if the email is taken.</summary>
         public bool IsEmailExists(string email)
         {
             dbContext.AddParameter("@Email", email);
             return ReadInt("SELECT COUNT(*) FROM Users WHERE Email = @Email") > 0;
         }
 
-        /// <summary>3.2 – האם שם המשתמש כבר תפוס.</summary>
+        /// <summary>3.2 - Checks if the username is taken.</summary>
         public bool IsUserNameExists(string userName)
         {
             dbContext.AddParameter("@UserName", userName);
             return ReadInt("SELECT COUNT(*) FROM Users WHERE UserName = @UserName") > 0;
         }
 
-        // ---------- 4. התחברות ----------
+        // ---------- 4. Login ----------
 
-        /// <summary>4.1 – שליפת משתמש לפי אימייל.</summary>
+        /// <summary>4.1 - User by email.</summary>
         public Users? GetByEmail(string email)
         {
             dbContext.AddParameter("@Email", email);
             return ReadSingle($"SELECT {Columns} FROM Users WHERE Email = @Email", modelsFactory.UsersCreator);
         }
 
-        // ---------- 5. פרופיל ----------
+        // ---------- 5. Profile ----------
 
-        /// <summary>5.2 – האם האימייל תפוס ע"י משתמש אחר.</summary>
+        /// <summary>5.2 - Checks if another user has this email.</summary>
         public bool IsEmailTakenByOther(string email, int userId)
         {
             dbContext.AddParameter("@Email", email);
@@ -106,7 +106,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadInt("SELECT COUNT(*) FROM Users WHERE Email = @Email AND UserId <> @UserId") > 0;
         }
 
-        /// <summary>5.4 – עדכון כתובת למשלוח.</summary>
+        /// <summary>5.4 - Changes the address.</summary>
         public bool UpdateShippingAddress(int userId, string address)
         {
             dbContext.AddParameter("@Address", address);
@@ -114,7 +114,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update("UPDATE Users SET Address = @Address WHERE UserId = @UserId") > 0;
         }
 
-        /// <summary>5.5 – שינוי סיסמה (הגיבוב החדש מחושב ב-C#).</summary>
+        /// <summary>5.5 - Changes the password hash.</summary>
         public bool UpdatePassword(int userId, string newPasswordHash)
         {
             dbContext.AddParameter("@PasswordHash", newPasswordHash);
@@ -122,18 +122,18 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update("UPDATE Users SET PasswordHash = @PasswordHash WHERE UserId = @UserId") > 0;
         }
 
-        // ---------- 10. התחברות מנהל ----------
+        // ---------- 10. Admin login ----------
 
-        /// <summary>10.1 – שליפת מנהל לפי אימייל (לקוח רגיל יקבל null).</summary>
+        /// <summary>10.1 - Admin by email. Returns null for a regular customer.</summary>
         public Users? GetAdminByEmail(string email)
         {
             dbContext.AddParameter("@Email", email);
             return ReadSingle($"SELECT {Columns} FROM Users WHERE Email = @Email AND IsAdmin = True", modelsFactory.UsersCreator);
         }
 
-        // ---------- 15. תור הזמנות ----------
+        // ---------- 15. Orders queue ----------
 
-        /// <summary>15.8 – הלקוחות שיש להם הזמנות (לרשימת Users ב-OrdersManagementViewModel).</summary>
+        /// <summary>15.8 - Customers that have orders.</summary>
         public List<Users> GetCustomersWithOrders()
         {
             string sql = "SELECT DISTINCT u.UserId, u.UserName, u.Email, u.FullName, u.Phone, u.Address " +

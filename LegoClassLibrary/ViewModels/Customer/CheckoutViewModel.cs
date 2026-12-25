@@ -16,7 +16,12 @@ namespace LegoClassLibrary.ViewModels.Customer
         public Orders Order { get; set; }
         public List<OrderItems> OrderItems { get; set; }
 
-        // פרטי תשלום לסימולציה בלבד - לא נשמרים במסד הנתונים
+        // Where to send the order
+        [Required(ErrorMessage = "Shipping address is required")]
+        [StringLength(200, MinimumLength = 5, ErrorMessage = "Shipping address must be between 5 and 200 characters")]
+        public string ShippingAddress { get; set; } = string.Empty;
+
+        // Fake payment, the card is not saved
         [Required(ErrorMessage = "Card number is required")]
         [RegularExpression(@"^\d{16}$", ErrorMessage = "Card number must contain 16 digits")]
         public string CardNumber { get; set; } = string.Empty;

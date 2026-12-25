@@ -3,8 +3,8 @@ using System.Data;
 namespace LegoClassLibrary.ORM.Factory
 {
     /// <summary>
-    /// ממשק ליוצר מודל: מקבל שורה מה-DataReader ומחזיר אובייקט מודל מלא.
-    /// לכל מודל יש Creator משלו.
+    /// Turns a database row into a model.
+    /// Each model has its own creator.
     /// </summary>
     public interface ICreator<T>
     {

@@ -7,11 +7,11 @@ namespace LegoClassLibrary.Attributes
         public override bool IsValid(object? value)
         {
             if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
-                return true; // אם השדה ריק, [Required] מטפל בזה
+                return true; // [Required] checks empty values
 
             string str = value.ToString()!;
 
-            // בדיקה שהאות הראשונה היא אות גדולה (Capital)
+            // The first letter must be a capital letter
             if (!char.IsUpper(str[0]))
             {
                 return false;

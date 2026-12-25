@@ -1,15 +1,15 @@
 using System.Data;
 using System.Data.OleDb;
 
-// Access (OleDb) עובד רק ב-Windows
+// Access works only on Windows
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
 
 namespace LegoClassLibrary.ORM.DataAccess
 {
     /// <summary>
-    /// מחלקה לעבודה עם מסד הנתונים (Access דרך OleDb).
-    /// מחזיקה חיבור אחד, רשימת פרמטרים לשאילתה הבאה וטרנזקציה (אם נפתחה).
-    /// אחרי כל הרצה רשימת הפרמטרים מתרוקנת.
+    /// Works with the Access database.
+    /// Holds one connection, the query parameters and the transaction.
+    /// The parameters are cleared after each query.
     /// </summary>
     public class OledbContext : IDbContext
     {
@@ -25,15 +25,15 @@ namespace LegoClassLibrary.ORM.DataAccess
             connection = new OleDbConnection(GetConnectionString());
         }
 
-        // ===================== הגדרת מיקום הקובץ =====================
+        // ===================== File location =====================
 
-        /// <summary>מאפשר לקבוע ידנית את הנתיב לקובץ ה-accdb (למשל בתחילת ה-Web API או ה-WPF).</summary>
+        /// <summary>Sets the path of the database file.</summary>
         public static void SetDatabasePath(string dbPath)
         {
             connectionString = $"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={dbPath}";
         }
 
-        /// <summary>אם לא נקבע נתיב – מחפש App_Data\ido_gav_project.accdb בתיקיית ההרצה ובתיקיות שמעליה.</summary>
+        /// <summary>If no path was set, looks for the App_Data folder.</summary>
         private static string GetConnectionString()
         {
             if (connectionString != null)
@@ -53,7 +53,7 @@ namespace LegoClassLibrary.ORM.DataAccess
             throw new FileNotFoundException("Database file not found. Call OledbContext.SetDatabasePath first.", DbFileName);
         }
 
-        // ===================== חיבור =====================
+        // ===================== Connection =====================
 
         public void OpenConnection()
         {
@@ -67,14 +67,14 @@ namespace LegoClassLibrary.ORM.DataAccess
                 connection.Close();
         }
 
-        // ===================== פרמטרים =====================
+        // ===================== Parameters =====================
 
         public void AddParameter(string name, object? value)
         {
             parameters.Add(new OleDbParameter(name, value ?? DBNull.Value));
         }
 
-        /// <summary>יוצר פקודה עם הפרמטרים שנאספו ומרוקן את הרשימה לשאילתה הבאה.</summary>
+        /// <summary>Creates a command with the parameters and clears the list.</summary>
         private OleDbCommand CreateCommand(string sql)
         {
             OpenConnection();
@@ -90,7 +90,7 @@ namespace LegoClassLibrary.ORM.DataAccess
             return command.ExecuteNonQuery();
         }
 
-        // ===================== הרצת שאילתות =====================
+        // ===================== Queries =====================
 
         public IDataReader Select(string sql)
         {
@@ -116,7 +116,7 @@ namespace LegoClassLibrary.ORM.DataAccess
             return Convert.ToInt32(SelectScalar("SELECT @@IDENTITY"));
         }
 
-        // ===================== טרנזקציה =====================
+        // ===================== Transaction =====================
 
         public bool InTransaction => transaction != null;
 
@@ -138,12 +138,12 @@ namespace LegoClassLibrary.ORM.DataAccess
             transaction = null;
         }
 
-        // ===================== שחרור =====================
+        // ===================== Close =====================
 
         public void Dispose()
         {
             if (transaction != null)
-                Rollback();     // טרנזקציה שלא אושרה לא נשמרת
+                Rollback();     // cancel what was not saved
             CloseConnection();
             connection.Dispose();
         }

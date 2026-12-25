@@ -1,11 +1,11 @@
 namespace LegoClassLibrary.ORM.Repositories
 {
     /// <summary>
-    /// פעולות CRUD בסיסיות שכל רפוזיטורי של ישות עם מפתח יחיד מממש.
+    /// Basic actions for a table with one key.
     /// </summary>
     public interface IRepository<T>
     {
-        /// <summary>הוספה. אחרי הוספה מוצלחת המזהה החדש נכתב לתוך המודל.</summary>
+        /// <summary>Adds a row and puts the new id in the model.</summary>
         bool Create(T model);
         bool Update(T model);
         bool Delete(int id);

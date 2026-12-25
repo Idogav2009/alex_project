@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace LegoClassLibrary.ViewModels.Customer
 {
     /// <summary>
-    /// מסך התחברות (4): אימייל וסיסמה.
+    /// Screen 4: login.
     /// </summary>
     public class LoginViewModel
     {

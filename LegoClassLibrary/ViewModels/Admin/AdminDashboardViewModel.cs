@@ -14,7 +14,7 @@ namespace LegoClassLibrary.ViewModels.Admin
         public List<Orders> Orders { get; set; }
         public List<OrderItems> OrderItems { get; set; }
 
-        // כרטיסי הסיכום
+        // Summary numbers
         public int ProductsCount { get; set; }
         public int OpenOrdersCount { get; set; }
         public int LowStockCount { get; set; }

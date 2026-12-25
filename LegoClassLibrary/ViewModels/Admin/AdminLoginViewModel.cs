@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace LegoClassLibrary.ViewModels.Admin
 {
     /// <summary>
-    /// מסך התחברות מנהל (10): אימייל וסיסמה. ההרשאה נבדקת מול Users.IsAdmin.
+    /// Screen 10: admin login.
     /// </summary>
     public class AdminLoginViewModel
     {

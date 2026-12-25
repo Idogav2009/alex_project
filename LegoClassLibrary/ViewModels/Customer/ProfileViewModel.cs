@@ -4,14 +4,14 @@ using LegoClassLibrary.Models;
 namespace LegoClassLibrary.ViewModels.Customer
 {
     /// <summary>
-    /// מסך פרופיל אישי (5): פרטי המשתמש וכתובת המשלוח, ומספר ההזמנות שלו.
+    /// Screen 5: user details and number of orders.
     /// </summary>
     public class ProfileViewModel
     {
         public Users User { get; set; }
         public int OrdersCount { get; set; }
 
-        // שינוי סיסמה (לא חובה: null = הסיסמה לא משתנה)
+        // New password (null = no change)
         [StringLength(30, MinimumLength = 6, ErrorMessage = "Password must be between 6 and 30 characters")]
         public string? NewPassword { get; set; }
 

@@ -4,7 +4,7 @@ using LegoClassLibrary.Models;
 namespace LegoClassLibrary.ORM.Factory
 {
     /// <summary>
-    /// אם השאילתה עשתה JOIN עם Products (יש עמודה ProductName) – ממלא גם את CartItem.Product.
+    /// If the query has product columns, fills Product too.
     /// </summary>
     public class CartItemCreator : ICreator<CartItem>
     {

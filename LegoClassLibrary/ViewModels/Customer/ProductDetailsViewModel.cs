@@ -13,10 +13,10 @@ namespace LegoClassLibrary.ViewModels.Customer
         public Products Product { get; set; }
         public Categories Category { get; set; }
 
-        // "מוצרים נוספים מהסדרה"
+        // More products from the same category
         public List<Products> RelatedProducts { get; set; } = new List<Products>();
 
-        // הכמות שנבחרה להוספה לעגלה
+        // Quantity to add to the cart
         [Range(1, 100, ErrorMessage = "Quantity must be between 1 and 100")]
         public int Quantity { get; set; } = 1;
     }

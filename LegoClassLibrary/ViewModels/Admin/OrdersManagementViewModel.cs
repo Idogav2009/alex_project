@@ -14,7 +14,7 @@ namespace LegoClassLibrary.ViewModels.Admin
         public List<Products> Products { get; set; }
         public List<Users> Users { get; set; }
 
-        // לרשימת הסטטוסים (ComboBox)
+        // For the status list
         public List<OrderStatus> OrderStatuses { get; set; } = new List<OrderStatus>();
     }
 }

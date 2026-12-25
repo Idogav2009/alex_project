@@ -12,7 +12,7 @@ namespace LegoClassLibrary.ViewModels.Customer
         public List<CartItem> CartItems { get; set; }
         public List<Products> Products { get; set; }
 
-        // הסכום הכולל של העגלה
+        // Total price of the cart
         public decimal TotalAmount { get; set; }
     }
 }

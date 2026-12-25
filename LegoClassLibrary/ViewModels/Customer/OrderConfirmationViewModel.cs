@@ -3,7 +3,7 @@ using LegoClassLibrary.Models;
 namespace LegoClassLibrary.ViewModels.Customer
 {
     /// <summary>
-    /// מסך אישור הזמנה (8): ההזמנה שנוצרה, הפריטים שבה, המוצרים (שם ותמונה) והסטטוס.
+    /// Screen 8: the new order, its items and its status.
     /// </summary>
     public class OrderConfirmationViewModel
     {

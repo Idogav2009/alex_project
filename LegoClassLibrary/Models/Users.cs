@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using LegoClassLibrary.Attributes;
 namespace LegoClassLibrary.Models
 {
@@ -15,7 +16,8 @@ namespace LegoClassLibrary.Models
         [EmailAddress(ErrorMessage = "Invalid email address format")]
         public string Email { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Password is required")]
+        // Never sent to the client or read from it
+        [JsonIgnore]
         public string PasswordHash { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Full name is required")]

@@ -6,7 +6,7 @@ using LegoClassLibrary.ViewModels.Customer;
 namespace LegoClassLibrary.ORM.Repositories
 {
     /// <summary>
-    /// טבלת Products. מסכים: 1 קטלוג, 2 פרטי מוצר, 6.4, 7.6, 9.3, 11, 12 ניהול מוצרים, 13 עורך מוצר, 15.6, 16 מלאי נמוך.
+    /// Products table. Screens: 1, 2, 6, 7, 9, 11, 12, 13, 15, 16.
     /// </summary>
     public class ProductsRepository : Repository, IRepository<Products>
     {
@@ -16,7 +16,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- CRUD ----------
 
-        /// <summary>13.4 – הוספת מוצר חדש (נשמר רק נתיב התמונה).</summary>
+        /// <summary>13.4 - Adds a product.</summary>
         public bool Create(Products model)
         {
             string sql = "INSERT INTO Products (categoryId, ProductName, Price, StoceQuantity, ImageUrl) " +
@@ -32,7 +32,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return true;
         }
 
-        /// <summary>13.5 – עדכון מוצר קיים.</summary>
+        /// <summary>13.5 - Updates a product.</summary>
         public bool Update(Products model)
         {
             string sql = "UPDATE Products SET categoryId = @CategoryId, ProductName = @ProductName, Price = @Price, " +
@@ -46,7 +46,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update(sql) > 0;
         }
 
-        /// <summary>12.5 – מחיקת מוצר: מחזיר false אם כבר נמכר (12.4); אחרת מסיר מעגלות ומוחק.</summary>
+        /// <summary>12.5 - Deletes a product. Returns false if it was already sold.</summary>
         public bool Delete(int id)
         {
             if (IsInOrders(id))
@@ -57,22 +57,22 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Delete("DELETE FROM Products WHERE productID = @ProductId") > 0;
         }
 
-        /// <summary>13.2 – טעינת מוצר.</summary>
+        /// <summary>13.2 - Product by id.</summary>
         public Products? GetById(int id)
         {
             dbContext.AddParameter("@ProductId", id);
             return ReadSingle($"SELECT {Columns} FROM Products WHERE productID = @ProductId", modelsFactory.ProductsCreator);
         }
 
-        /// <summary>1.1 / 12.1 – כל המוצרים.</summary>
+        /// <summary>1.1 / 12.1 - All products.</summary>
         public List<Products> GetAll()
         {
             return ReadList($"SELECT {Columns} FROM Products ORDER BY ProductName", modelsFactory.ProductsCreator);
         }
 
-        // ---------- 1. קטלוג ----------
+        // ---------- 1. Catalog ----------
 
-        /// <summary>1.3 – סינון לפי קטגוריה.</summary>
+        /// <summary>1.3 - Products in a category.</summary>
         public List<Products> GetByCategory(int categoryId)
         {
             dbContext.AddParameter("@CategoryId", categoryId);
@@ -80,7 +80,7 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>1.4 – סינון לפי טווח מחירים.</summary>
+        /// <summary>1.4 - Products in a price range.</summary>
         public List<Products> GetByPriceRange(decimal minPrice, decimal maxPrice)
         {
             dbContext.AddParameter("@MinPrice", minPrice);
@@ -89,7 +89,7 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>1.5 – סינון משולב: קטגוריה + טווח מחירים.</summary>
+        /// <summary>1.5 - Products by category and price.</summary>
         public List<Products> GetByCategoryAndPrice(int categoryId, decimal minPrice, decimal maxPrice)
         {
             dbContext.AddParameter("@CategoryId", categoryId);
@@ -100,7 +100,7 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>1.6 / 12.2 – חיפוש לפי חלק מהשם.</summary>
+        /// <summary>1.6 / 12.2 - Search by part of the name.</summary>
         public List<Products> SearchByName(string text)
         {
             dbContext.AddParameter("@Text", text);
@@ -108,20 +108,20 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>1.7 – המחיר הנמוך והגבוה ביותר.</summary>
+        /// <summary>1.7 - Lowest and highest price.</summary>
         public (decimal Min, decimal Max) GetPriceBounds()
         {
             using var reader = dbContext.Select("SELECT MIN(Price) AS MinPrice, MAX(Price) AS MaxPrice FROM Products");
             return reader.Read() ? (reader.GetDecimalValue("MinPrice"), reader.GetDecimalValue("MaxPrice")) : (0, 0);
         }
 
-        // ---------- 2. פרטי מוצר ----------
+        // ---------- 2. Product details ----------
 
-        /// <summary>2.1 – פרטי מוצר + הקטגוריה שלו (JOIN).</summary>
+        /// <summary>2.1 - Product and its category.</summary>
         public ProductDetailsViewModel? GetDetails(int productId)
         {
             string sql = "SELECT p.productID, p.categoryId, p.ProductName, p.Price, p.StoceQuantity, p.ImageUrl, " +
-                         "c.CategoryName, c.Description " +   // CategoryId נקרא מ-p.categoryId
+                         "c.CategoryName, c.Description " +   // CategoryId comes from p.categoryId
                          "FROM Products AS p INNER JOIN Categories AS c ON p.categoryId = c.CategoryId " +
                          "WHERE p.productID = @ProductId";
             dbContext.AddParameter("@ProductId", productId);
@@ -135,7 +135,7 @@ namespace LegoClassLibrary.ORM.Repositories
             };
         }
 
-        /// <summary>2.2 – עד 4 מוצרים נוספים מאותה קטגוריה שיש מהם במלאי.</summary>
+        /// <summary>2.2 - Up to 4 more products from the same category, in stock.</summary>
         public List<Products> GetRelated(int categoryId, int productId)
         {
             dbContext.AddParameter("@CategoryId", categoryId);
@@ -145,9 +145,9 @@ namespace LegoClassLibrary.ORM.Repositories
                             "ORDER BY productID DESC", modelsFactory.ProductsCreator);
         }
 
-        // ---------- 6. עגלה / 7. תשלום ----------
+        // ---------- 6. Cart / 7. Checkout ----------
 
-        /// <summary>6.4 – כמות במלאי (‎-1 אם המוצר לא קיים).</summary>
+        /// <summary>6.4 - Quantity in stock (-1 if there is no such product).</summary>
         public int GetStock(int productId)
         {
             dbContext.AddParameter("@ProductId", productId);
@@ -155,7 +155,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return value == null ? -1 : Convert.ToInt32(value);
         }
 
-        /// <summary>7.6 – הורדת המלאי לפי העגלה (רק כשיש מספיק). מחזיר כמה מוצרים עודכנו.</summary>
+        /// <summary>7.6 - Lowers the stock by the cart. Returns the number of updated products.</summary>
         public int DecreaseStockByCart(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
@@ -164,7 +164,7 @@ namespace LegoClassLibrary.ORM.Repositories
                                     "WHERE CartItem.UserId = @UserId AND Products.StoceQuantity >= CartItem.Quantity");
         }
 
-        /// <summary>15.6 – החזרת הכמויות של הזמנה למלאי (בביטול הזמנה).</summary>
+        /// <summary>15.6 - Returns the items of an order to stock.</summary>
         public int RestoreStockForOrder(int orderId)
         {
             dbContext.AddParameter("@OrderId", orderId);
@@ -173,9 +173,9 @@ namespace LegoClassLibrary.ORM.Repositories
                                     "WHERE OrderItems.OrderId = @OrderId");
         }
 
-        // ---------- 9. היסטוריית הזמנות ----------
+        // ---------- 9. Order history ----------
 
-        /// <summary>9.3 – המוצרים שהופיעו בהזמנות של הלקוח.</summary>
+        /// <summary>9.3 - Products the customer ordered.</summary>
         public List<Products> GetInUserOrders(int userId)
         {
             string sql = "SELECT DISTINCT p.productID, p.categoryId, p.ProductName, p.Price, p.StoceQuantity, p.ImageUrl " +
@@ -185,19 +185,19 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadList(sql, modelsFactory.ProductsCreator);
         }
 
-        // ---------- 11. דשבורד / 12. ניהול / 16. מלאי נמוך ----------
+        // ---------- 11. Dashboard / 12. Products / 16. Low stock ----------
 
-        /// <summary>11.1 – מספר המוצרים.</summary>
+        /// <summary>11.1 - Number of products.</summary>
         public int Count() => ReadInt("SELECT COUNT(*) FROM Products");
 
-        /// <summary>11.3 / 16.2 – מספר המוצרים במלאי נמוך.</summary>
+        /// <summary>11.3 / 16.2 - Number of products with low stock.</summary>
         public int CountLowStock(int threshold)
         {
             dbContext.AddParameter("@Threshold", threshold);
             return ReadInt("SELECT COUNT(*) FROM Products WHERE StoceQuantity <= @Threshold");
         }
 
-        /// <summary>12.3 – עדכון מחיר וכמות.</summary>
+        /// <summary>12.3 - Changes price and stock.</summary>
         public bool UpdatePriceAndStock(int productId, decimal price, int stockQuantity)
         {
             dbContext.AddParameter("@Price", price);
@@ -206,14 +206,14 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update("UPDATE Products SET Price = @Price, StoceQuantity = @StockQuantity WHERE productID = @ProductId") > 0;
         }
 
-        /// <summary>12.4 – האם המוצר הופיע בהזמנה כלשהי.</summary>
+        /// <summary>12.4 - Checks if the product was ordered.</summary>
         public bool IsInOrders(int productId)
         {
             dbContext.AddParameter("@ProductId", productId);
             return ReadInt("SELECT COUNT(*) FROM OrderItems WHERE ProductId = @ProductId") > 0;
         }
 
-        /// <summary>13.3 – האם קיים מוצר אחר עם אותו שם (בהוספה מעבירים productId = 0).</summary>
+        /// <summary>13.3 - Checks if another product has this name (id 0 for a new one).</summary>
         public bool IsNameExists(string productName, int productId)
         {
             dbContext.AddParameter("@ProductName", productName);
@@ -221,7 +221,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadInt("SELECT COUNT(*) FROM Products WHERE ProductName = @ProductName AND productID <> @ProductId") > 0;
         }
 
-        /// <summary>13.6 – החלפת תמונה.</summary>
+        /// <summary>13.6 - Changes the picture.</summary>
         public bool UpdateImage(int productId, string imageUrl)
         {
             dbContext.AddParameter("@ImageUrl", imageUrl);
@@ -229,7 +229,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update("UPDATE Products SET ImageUrl = @ImageUrl WHERE productID = @ProductId") > 0;
         }
 
-        /// <summary>16.1 – מוצרים במלאי נמוך (מהנמוך לגבוה).</summary>
+        /// <summary>16.1 - Products with low stock, lowest first.</summary>
         public List<Products> GetLowStock(int threshold)
         {
             dbContext.AddParameter("@Threshold", threshold);
@@ -237,14 +237,14 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>16.3 – מוצרים שאזלו.</summary>
+        /// <summary>16.3 - Products that are out of stock.</summary>
         public List<Products> GetOutOfStock()
         {
             return ReadList($"SELECT {Columns} FROM Products WHERE StoceQuantity = 0 ORDER BY ProductName",
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>16.4 – חידוש מלאי מהיר.</summary>
+        /// <summary>16.4 - Adds items to stock.</summary>
         public bool AddStock(int productId, int amountToAdd)
         {
             dbContext.AddParameter("@AmountToAdd", amountToAdd);

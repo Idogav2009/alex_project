@@ -13,7 +13,7 @@ namespace LegoClassLibrary.ViewModels.Customer
         public List<OrderItems> OrderItems { get; set; }
         public List<Products> Products { get; set; }
 
-        // להצגת שם הסטטוס של כל הזמנה
+        // To show the status name of each order
         public List<OrderStatus> OrderStatuses { get; set; } = new List<OrderStatus>();
     }
 }

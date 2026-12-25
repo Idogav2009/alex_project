@@ -3,7 +3,7 @@ using LegoClassLibrary.Models;
 namespace LegoClassLibrary.ViewModels.Admin
 {
     /// <summary>
-    /// מסך התראות מלאי נמוך (16): המוצרים שהמלאי שלהם קטן או שווה לסף.
+    /// Screen 16: products with low stock.
     /// </summary>
     public class LowStockAlertsViewModel
     {

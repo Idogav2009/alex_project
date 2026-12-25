@@ -5,8 +5,8 @@ using LegoClassLibrary.ORM.Factory;
 namespace LegoClassLibrary.ORM.Repositories
 {
     /// <summary>
-    /// מחלקת בסיס לכל הרפוזיטוריז: מחזיקה את ה-DbContext ואת מפעל המודלים,
-    /// ופונקציות עזר שהופכות תוצאת SELECT לרשימת מודלים.
+    /// Base class of all the repositories.
+    /// Turns query results into models.
     /// </summary>
     public abstract class Repository
     {
@@ -19,7 +19,7 @@ namespace LegoClassLibrary.ORM.Repositories
             this.modelsFactory = modelsFactory;
         }
 
-        /// <summary>מריץ SELECT וממיר כל שורה למודל בעזרת ה-Creator.</summary>
+        /// <summary>Runs a query and returns a list of models.</summary>
         protected List<T> ReadList<T>(string sql, ICreator<T> creator)
         {
             List<T> list = new List<T>();
@@ -31,7 +31,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return list;
         }
 
-        /// <summary>מריץ SELECT ומחזיר את השורה הראשונה (או null).</summary>
+        /// <summary>Returns the first row, or null.</summary>
         protected T? ReadSingle<T>(string sql, ICreator<T> creator) where T : class
         {
             using IDataReader reader = dbContext.Select(sql);

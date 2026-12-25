@@ -4,11 +4,11 @@ using LegoClassLibrary.ORM.Factory;
 namespace LegoClassLibrary.ORM.Repositories
 {
     /// <summary>
-    /// טבלת Orders. מסכים: 7.3 יצירת הזמנה, 8 אישור, 9 היסטוריה, 11 דשבורד, 15 תור הזמנות (FIFO).
+    /// Orders table. Screens: 7 checkout, 8 confirmation, 9 history, 11 dashboard, 15 orders queue.
     /// </summary>
     public class OrdersRepository : Repository, IRepository<Orders>
     {
-        // סטטוסים מטבלת OrderStatus
+        // Values from the OrderStatus table
         public const int StatusPending = 1;
         public const int StatusPaymentApproved = 2;
         public const int StatusProcessing = 3;
@@ -18,7 +18,7 @@ namespace LegoClassLibrary.ORM.Repositories
         public const int StatusRefunded = 9;
         public const int StatusOnHold = 10;
 
-        /// <summary>הזמנות "פתוחות" = עוד לא יצאו למשלוח.</summary>
+        /// <summary>Open orders = not shipped yet.</summary>
         private const string OpenStatuses = "1, 2, 3, 4, 10";
         private const string Columns = "OrderId, UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId";
 
@@ -26,7 +26,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- CRUD ----------
 
-        /// <summary>7.3 – יצירת הזמנה. התאריך נקבע ע"י המסד (Now()).</summary>
+        /// <summary>7.3 - Adds an order with the current date.</summary>
         public bool Create(Orders model)
         {
             string sql = "INSERT INTO Orders (UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId) " +
@@ -41,7 +41,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return true;
         }
 
-        /// <summary>עדכון כתובת וסטטוס של הזמנה.</summary>
+        /// <summary>Updates the address and status.</summary>
         public bool Update(Orders model)
         {
             dbContext.AddParameter("@ShippingAddress", model.ShippingAddress);
@@ -51,7 +51,7 @@ namespace LegoClassLibrary.ORM.Repositories
                                     "WHERE OrderId = @OrderId") > 0;
         }
 
-        /// <summary>מחיקת הזמנה יחד עם הפריטים שלה (בלי החזרת מלאי – לביטול משתמשים ב-RepositoryUOW.CancelOrder).</summary>
+        /// <summary>Deletes an order and its items. Does not change the stock.</summary>
         public bool Delete(int id)
         {
             dbContext.AddParameter("@OrderId", id);
@@ -60,7 +60,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Delete("DELETE FROM Orders WHERE OrderId = @OrderId") > 0;
         }
 
-        /// <summary>הזמנה לפי מספר (למנהל, בלי בדיקת בעלות).</summary>
+        /// <summary>Order by id (for admin).</summary>
         public Orders? GetById(int id)
         {
             dbContext.AddParameter("@OrderId", id);
@@ -72,9 +72,9 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadList($"SELECT {Columns} FROM Orders ORDER BY OrderDate DESC", modelsFactory.OrdersCreator);
         }
 
-        // ---------- 8. אישור הזמנה / 9. היסטוריה ----------
+        // ---------- 8. Confirmation / 9. History ----------
 
-        /// <summary>8.1 – הזמנה של הלקוח (null אם ההזמנה לא שלו).</summary>
+        /// <summary>8.1 - The customer's order, or null if it is not theirs.</summary>
         public Orders? GetByIdForUser(int orderId, int userId)
         {
             dbContext.AddParameter("@OrderId", orderId);
@@ -83,7 +83,7 @@ namespace LegoClassLibrary.ORM.Repositories
                               modelsFactory.OrdersCreator);
         }
 
-        /// <summary>9.1 – ההזמנות של הלקוח, מהחדשה לישנה.</summary>
+        /// <summary>9.1 - The customer's orders, newest first.</summary>
         public List<Orders> GetByUser(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
@@ -91,12 +91,12 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.OrdersCreator);
         }
 
-        // ---------- 11. דשבורד ----------
+        // ---------- 11. Dashboard ----------
 
-        /// <summary>11.2 – מספר ההזמנות הפתוחות.</summary>
+        /// <summary>11.2 - Number of open orders.</summary>
         public int CountOpen() => ReadInt($"SELECT COUNT(*) FROM Orders WHERE OrderStatusId IN ({OpenStatuses})");
 
-        /// <summary>11.4 – סך ההכנסות (ללא הזמנות שבוטלו / הוחזרו).</summary>
+        /// <summary>11.4 - Total income, without cancelled and refunded orders.</summary>
         public decimal GetTotalRevenue()
         {
             dbContext.AddParameter("@Cancelled", StatusCancelled);
@@ -104,7 +104,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadDecimal("SELECT SUM(TotalAmount) FROM Orders WHERE OrderStatusId NOT IN (@Cancelled, @Refunded)");
         }
 
-        /// <summary>11.5 – הזמנות חדשות מאז הבדיקה האחרונה (ה-WPF בודק ברקע).</summary>
+        /// <summary>11.5 - New orders since the last check.</summary>
         public List<Orders> GetNewOrders(int lastSeenOrderId)
         {
             dbContext.AddParameter("@LastSeenOrderId", lastSeenOrderId);
@@ -112,23 +112,23 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.OrdersCreator);
         }
 
-        // ---------- 15. תור הזמנות (FIFO) ----------
+        // ---------- 15. Orders queue (FIFO) ----------
 
-        /// <summary>15.1 – תור ההזמנות הפתוחות לפי סדר הגעה.</summary>
+        /// <summary>15.1 - Open orders, oldest first.</summary>
         public Queue<Orders> GetOpenOrdersQueue()
         {
             return new Queue<Orders>(ReadList($"SELECT {Columns} FROM Orders WHERE OrderStatusId IN ({OpenStatuses}) " +
                                               "ORDER BY OrderDate ASC, OrderId ASC", modelsFactory.OrdersCreator));
         }
 
-        /// <summary>15.2 – ההזמנה הבאה בתור.</summary>
+        /// <summary>15.2 - The next order in the queue.</summary>
         public Orders? GetNextInQueue()
         {
             return ReadSingle($"SELECT TOP 1 {Columns} FROM Orders WHERE OrderStatusId IN ({OpenStatuses}) " +
                               "ORDER BY OrderDate ASC, OrderId ASC", modelsFactory.OrdersCreator);
         }
 
-        /// <summary>15.5 – עדכון סטטוס.</summary>
+        /// <summary>15.5 - Changes the status.</summary>
         public bool UpdateStatus(int orderId, int orderStatusId)
         {
             dbContext.AddParameter("@OrderStatusId", orderStatusId);
@@ -136,7 +136,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update("UPDATE Orders SET OrderStatusId = @OrderStatusId WHERE OrderId = @OrderId") > 0;
         }
 
-        /// <summary>15.6 – סימון הזמנה כמבוטלת (רק אם לא בוטלה / הוחזרה כבר).</summary>
+        /// <summary>15.6 - Marks the order as cancelled, if it was not cancelled or refunded.</summary>
         public bool MarkCancelled(int orderId)
         {
             dbContext.AddParameter("@Cancelled", StatusCancelled);
@@ -147,7 +147,7 @@ namespace LegoClassLibrary.ORM.Repositories
                                     "WHERE OrderId = @OrderId AND OrderStatusId NOT IN (@Cancelled2, @Refunded)") > 0;
         }
 
-        /// <summary>15.7 – הזמנות לפי סטטוס.</summary>
+        /// <summary>15.7 - Orders by status.</summary>
         public List<Orders> GetByStatus(int orderStatusId)
         {
             dbContext.AddParameter("@OrderStatusId", orderStatusId);

@@ -5,11 +5,11 @@ using LegoClassLibrary.ORM.Factory;
 namespace LegoClassLibrary.ORM.Repositories
 {
     /// <summary>
-    /// Unit of Work – ניהול הגישה לנתונים.
-    /// מחזיק חיבור אחד (DbContext) ומפעל מודלים אחד שכל הרפוזיטוריז משתפים,
-    /// כך שפעולה שנוגעת בכמה טבלאות יכולה לרוץ בטרנזקציה אחת.
+    /// Unit of Work: one place to reach all the repositories.
+    /// They all share one connection,
+    /// so an action on a few tables can run in one transaction.
     ///
-    /// שימוש:
+    /// Example:
     ///     using RepositoryUOW uow = new RepositoryUOW();
     ///     List&lt;Products&gt; products = uow.ProductsRepository.GetAll();
     /// </summary>
@@ -35,7 +35,7 @@ namespace LegoClassLibrary.ORM.Repositories
             this.dbContext.OpenConnection();
         }
 
-        // כל רפוזיטורי נוצר רק כשמבקשים אותו בפעם הראשונה (Lazy)
+        // Each repository is made once, on first use
         public UsersRepository UsersRepository => usersRepository ??= new UsersRepository(dbContext, modelsFactory);
         public CategoriesRepository CategoriesRepository => categoriesRepository ??= new CategoriesRepository(dbContext, modelsFactory);
         public ProductsRepository ProductsRepository => productsRepository ??= new ProductsRepository(dbContext, modelsFactory);
@@ -44,17 +44,17 @@ namespace LegoClassLibrary.ORM.Repositories
         public OrderItemsRepository OrderItemsRepository => orderItemsRepository ??= new OrderItemsRepository(dbContext, modelsFactory);
         public OrderStatusRepository OrderStatusRepository => orderStatusRepository ??= new OrderStatusRepository(dbContext, modelsFactory);
 
-        // ===================== טרנזקציה =====================
+        // ===================== Transaction =====================
 
         public void BeginTransaction() => dbContext.BeginTransaction();
         public void Commit() => dbContext.Commit();
         public void Rollback() => dbContext.Rollback();
 
-        // ===================== פעולות שנוגעות בכמה טבלאות =====================
+        // ===================== Actions on a few tables =====================
 
         /// <summary>
-        /// 6.3–6.6 – הוספה לעגלה: אם המוצר כבר בעגלה מגדילים כמות, ובודקים שיש מספיק במלאי.
-        /// מחזיר false אם אין מספיק במלאי.
+        /// 6.3-6.6 - Adds to the cart. If the product is already there, the quantity grows.
+        /// Returns false if there is not enough stock.
         /// </summary>
         public bool AddToCart(int userId, int productId, int quantity)
         {
@@ -73,9 +73,9 @@ namespace LegoClassLibrary.ORM.Repositories
         }
 
         /// <summary>
-        /// 7.2–7.7 – ביצוע הזמנה (אחרי שסימולציית התשלום אושרה), בטרנזקציה אחת:
-        /// בדיקת מלאי, יצירת הזמנה, העתקת העגלה ל-OrderItems, הורדת מלאי, ריקון העגלה.
-        /// מחזיר את מספר ההזמנה, או 0 אם נכשל (errorMessage מסביר למה). בכישלון שום דבר לא נשמר.
+        /// 7.2-7.7 - Places an order in one transaction:
+        /// checks stock, creates the order, copies the cart, lowers the stock, empties the cart.
+        /// Returns the order id, or 0 if it failed. If it failed nothing is saved.
         /// </summary>
         public int PlaceOrder(int userId, string shippingAddress, out string errorMessage)
         {
@@ -83,7 +83,7 @@ namespace LegoClassLibrary.ORM.Repositories
             BeginTransaction();
             try
             {
-                // 7.2 – בדיקת זמינות מלאי
+                // 7.2 - check stock
                 List<CartItem> missing = CartItemsRepository.GetOutOfStock(userId);
                 if (missing.Count > 0)
                 {
@@ -100,7 +100,7 @@ namespace LegoClassLibrary.ORM.Repositories
                     return 0;
                 }
 
-                // 7.3 + 7.4 – יצירת ההזמנה (סטטוס Payment Approved)
+                // 7.3 + 7.4 - create the order
                 Orders order = new Orders
                 {
                     UserId = userId,
@@ -110,10 +110,10 @@ namespace LegoClassLibrary.ORM.Repositories
                 };
                 OrdersRepository.Create(order);
 
-                // 7.5 – פריטי ההזמנה
+                // 7.5 - order items
                 OrderItemsRepository.CreateFromCart(order.OrderId, userId);
 
-                // 7.6 – הורדת מלאי; אם מוצר אזל בינתיים – ביטול הכל
+                // 7.6 - lower the stock, cancel all if a product ran out
                 if (ProductsRepository.DecreaseStockByCart(userId) < cartRows)
                 {
                     Rollback();
@@ -121,7 +121,7 @@ namespace LegoClassLibrary.ORM.Repositories
                     return 0;
                 }
 
-                // 7.7 – ריקון העגלה
+                // 7.7 - empty the cart
                 CartItemsRepository.ClearCart(userId);
 
                 Commit();
@@ -135,7 +135,7 @@ namespace LegoClassLibrary.ORM.Repositories
             }
         }
 
-        /// <summary>15.6 – ביטול הזמנה: סטטוס Cancelled + החזרת הכמויות למלאי, בטרנזקציה אחת.</summary>
+        /// <summary>15.6 - Cancels an order and returns the items to stock.</summary>
         public bool CancelOrder(int orderId)
         {
             BeginTransaction();

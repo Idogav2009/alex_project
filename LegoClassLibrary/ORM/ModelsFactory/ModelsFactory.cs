@@ -1,8 +1,8 @@
 namespace LegoClassLibrary.ORM.Factory
 {
     /// <summary>
-    /// מפעל המודלים: נקודה אחת שמחזיקה את כל ה-Creators.
-    /// כל Creator נוצר רק בפעם הראשונה שמבקשים אותו (Lazy) ואז נשמר לשימוש חוזר.
+    /// Holds all the creators.
+    /// Each creator is made once, on first use.
     /// </summary>
     public class ModelsFactory
     {

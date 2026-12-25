@@ -12,22 +12,22 @@ namespace LegoClassLibrary.Attributes
         public override bool IsValid(object? value)
         {
             if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
-                return true; // אם השדה ריק, [Required] מטפל בזה
+                return true; // [Required] checks empty values
 
             string str = value.ToString()!;
 
-            // בדיקה שכל התווים (אותיות) הם באותיות קטנות בלבד
+            // All letters after the first must be small
             for (int i = 1; i < str.Length; i++)
             {
                 char c = str[i];
-                // אם זו אות (לא רווח או סימן), נוודא שהיא קטנה
+                // Check only letters, skip spaces and signs
                 if (char.IsLetter(c) && !char.IsLower(c))
                 {
                     return false;
                 }
             }
 
-            return true; // חובה להחזיר true בסוף אם כל התווים תקינים
+            return true; // All letters are fine
         }
     }
 }

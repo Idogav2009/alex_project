@@ -5,8 +5,8 @@ using LegoClassLibrary.ORM.Factory;
 namespace LegoClassLibrary.ORM.Repositories
 {
     /// <summary>
-    /// טבלת CartItem. מסכים: 6 עגלה, 7 תשלום.
-    /// בכל שאילתה של לקוח יש תנאי UserId – לקוח לא יכול לגעת בעגלה של לקוח אחר.
+    /// CartItem table. Screens: 6 cart, 7 checkout.
+    /// Customer queries check UserId, so a customer can't touch another cart.
     /// </summary>
     public class CartItemsRepository : Repository, IRepository<CartItem>
     {
@@ -18,7 +18,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- CRUD ----------
 
-        /// <summary>6.5 – הוספת שורה לעגלה (בלי בדיקות; לשימוש רגיל קוראים ל-RepositoryUOW.AddToCart).</summary>
+        /// <summary>6.5 - Adds a row to the cart, without checks.</summary>
         public bool Create(CartItem model)
         {
             dbContext.AddParameter("@UserId", model.UserId);
@@ -30,7 +30,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return true;
         }
 
-        /// <summary>6.6 – עדכון כמות (רק בעגלה של אותו לקוח).</summary>
+        /// <summary>6.6 - Changes the quantity.</summary>
         public bool Update(CartItem model)
         {
             dbContext.AddParameter("@Quantity", model.Quantity);
@@ -39,7 +39,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update("UPDATE CartItem SET Quantity = @Quantity WHERE CartItemId = @CartItemId AND UserId = @UserId") > 0;
         }
 
-        /// <summary>מחיקת שורה לפי מזהה (למנהל). ללקוח – RemoveFromCart.</summary>
+        /// <summary>Deletes a row by id.</summary>
         public bool Delete(int id)
         {
             dbContext.AddParameter("@CartItemId", id);
@@ -57,30 +57,30 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadList($"SELECT {JoinColumns} {JoinFrom}", modelsFactory.CartItemCreator);
         }
 
-        // ---------- 6. עגלה ----------
+        // ---------- 6. Cart ----------
 
-        /// <summary>6.1 – תכולת העגלה של הלקוח, כולל פרטי המוצר (CartItem.Product).</summary>
+        /// <summary>6.1 - The customer's cart, with product details.</summary>
         public List<CartItem> GetByUser(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
             return ReadList($"SELECT {JoinColumns} {JoinFrom} WHERE ci.UserId = @UserId", modelsFactory.CartItemCreator);
         }
 
-        /// <summary>6.2 – סכום העגלה.</summary>
+        /// <summary>6.2 - Total price of the cart.</summary>
         public decimal GetTotal(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
             return ReadDecimal($"SELECT SUM(ci.Quantity * p.Price) {JoinFrom} WHERE ci.UserId = @UserId");
         }
 
-        /// <summary>מספר השורות בעגלה.</summary>
+        /// <summary>Number of rows in the cart.</summary>
         public int CountByUser(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
             return ReadInt("SELECT COUNT(*) FROM CartItem WHERE UserId = @UserId");
         }
 
-        /// <summary>6.3 – האם המוצר כבר בעגלה.</summary>
+        /// <summary>6.3 - Finds a product in the cart.</summary>
         public CartItem? GetByProduct(int userId, int productId)
         {
             dbContext.AddParameter("@UserId", userId);
@@ -89,7 +89,7 @@ namespace LegoClassLibrary.ORM.Repositories
                               "WHERE UserId = @UserId AND ProductId = @ProductId", modelsFactory.CartItemCreator);
         }
 
-        /// <summary>6.7 – הסרת מוצר מהעגלה של הלקוח.</summary>
+        /// <summary>6.7 - Removes a product from the cart.</summary>
         public bool RemoveFromCart(int cartItemId, int userId)
         {
             dbContext.AddParameter("@CartItemId", cartItemId);
@@ -97,9 +97,9 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Delete("DELETE FROM CartItem WHERE CartItemId = @CartItemId AND UserId = @UserId") > 0;
         }
 
-        // ---------- 7. תשלום ----------
+        // ---------- 7. Checkout ----------
 
-        /// <summary>7.2 – מוצרים בעגלה שאין מהם מספיק במלאי.</summary>
+        /// <summary>7.2 - Cart products without enough stock.</summary>
         public List<CartItem> GetOutOfStock(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
@@ -107,7 +107,7 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.CartItemCreator);
         }
 
-        /// <summary>7.7 – ריקון העגלה. מחזיר כמה שורות נמחקו.</summary>
+        /// <summary>7.7 - Empties the cart. Returns the number of deleted rows.</summary>
         public int ClearCart(int userId)
         {
             dbContext.AddParameter("@UserId", userId);

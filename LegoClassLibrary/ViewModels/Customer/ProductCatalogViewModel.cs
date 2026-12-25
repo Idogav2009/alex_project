@@ -13,7 +13,7 @@ namespace LegoClassLibrary.ViewModels.Customer
         public List<Products> Products { get; set; }
         public List<Categories> Categories { get; set; }
 
-        // הבחירות של המשתמש בסינון ובחיפוש (null = בלי סינון)
+        // What the user searched for (null = no filter)
         public int? SelectedCategoryId { get; set; }
         public decimal? MinPrice { get; set; }
         public decimal? MaxPrice { get; set; }

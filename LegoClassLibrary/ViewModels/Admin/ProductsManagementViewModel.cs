@@ -3,7 +3,7 @@ using LegoClassLibrary.Models;
 namespace LegoClassLibrary.ViewModels.Admin
 {
     /// <summary>
-    /// מסך ניהול מוצרים (12): רשימת המוצרים, הקטגוריות (להצגת שם הקטגוריה) וטקסט החיפוש.
+    /// Screen 12: products list and search.
     /// </summary>
     public class ProductsManagementViewModel
     {

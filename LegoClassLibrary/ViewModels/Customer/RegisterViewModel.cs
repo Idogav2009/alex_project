@@ -4,8 +4,8 @@ using LegoClassLibrary.Attributes;
 namespace LegoClassLibrary.ViewModels.Customer
 {
     /// <summary>
-    /// מסך הרשמה (3): הנתונים שהמשתמש ממלא בטופס.
-    /// הסיסמה מגיעה כטקסט גלוי, ולפני השמירה היא מגובבת ב-PBKDF2 ונשמרת ב-Users.PasswordHash.
+    /// Screen 3: the register form.
+    /// The password is hashed before it is saved.
     /// </summary>
     public class RegisterViewModel
     {
