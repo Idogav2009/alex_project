@@ -12,10 +12,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace alex_project.Controllers
 {
-    /// <summary>
-    /// Admin actions (WPF app). One address for each screen, 10 to 16.
-    /// Only a logged in admin can use them.
-    /// </summary>
+    // Admin actions (WPF app). One address for each screen, 10 to 16.
+    // Only a logged in admin can use them.
     [ApiController]
     [Route("api/[controller]/[action]")]
     [Authorize(Roles = "Admin")]
@@ -25,7 +23,7 @@ namespace alex_project.Controllers
 
         // ---------- Screen 10: admin login ----------
 
-        /// <summary>Admin login. Returns the user id.</summary>
+        // Admin login. Returns the user id.
         [HttpPost]
         [AllowAnonymous]
         public async Task<ActionResult<int>> Login(AdminLoginViewModel viewModel)
@@ -45,9 +43,7 @@ namespace alex_project.Controllers
 
         // ---------- Screen 11: dashboard ----------
 
-        /// <summary>
-        /// Summary numbers. Orders has only orders newer than lastSeenOrderId.
-        /// </summary>
+        // Summary numbers. Orders has only orders newer than lastSeenOrderId.
         [HttpGet]
         public ActionResult<AdminDashboardViewModel> Dashboard(int lastSeenOrderId = 0)
         {
@@ -84,7 +80,7 @@ namespace alex_project.Controllers
             };
         }
 
-        /// <summary>Changes price and stock.</summary>
+        // Changes price and stock.
         [HttpPut]
         [ActionName("Products")]
         public IActionResult UpdatePriceAndStock(Products product)
@@ -111,7 +107,7 @@ namespace alex_project.Controllers
 
         // ---------- Screen 13: product editor ----------
 
-        /// <summary>No productId means an empty form for a new product.</summary>
+        // No productId means an empty form for a new product.
         [HttpGet]
         public ActionResult<ProductEditorViewModel> ProductEditor(int? productId)
         {
@@ -128,7 +124,7 @@ namespace alex_project.Controllers
             };
         }
 
-        /// <summary>Id 0 adds a new product, other id updates it. Returns the product id.</summary>
+        // Id 0 adds a new product, other id updates it. Returns the product id.
         [HttpPost]
         public ActionResult<int> ProductEditor(Products product)
         {
@@ -161,7 +157,7 @@ namespace alex_project.Controllers
             };
         }
 
-        /// <summary>Id 0 adds a new category, other id updates it. Returns the category id.</summary>
+        // Id 0 adds a new category, other id updates it. Returns the category id.
         [HttpPost]
         public ActionResult<int> Categories(Categories category)
         {
@@ -193,7 +189,7 @@ namespace alex_project.Controllers
 
         // ---------- Screen 15: orders queue (FIFO) ----------
 
-        /// <summary>Open orders, oldest first.</summary>
+        // Open orders, oldest first.
         [HttpGet]
         public ActionResult<OrdersManagementViewModel> Orders()
         {
@@ -210,7 +206,7 @@ namespace alex_project.Controllers
             };
         }
 
-        /// <summary>Changes the order status. Cancelling also returns the items to stock.</summary>
+        // Changes the order status. Cancelling also returns the items to stock.
         [HttpPut]
         [ActionName("Orders")]
         public IActionResult UpdateOrderStatus(int orderId, int orderStatusId)
@@ -247,7 +243,7 @@ namespace alex_project.Controllers
             };
         }
 
-        /// <summary>Adds items to stock.</summary>
+        // Adds items to stock.
         [HttpPut]
         [ActionName("LowStock")]
         public IActionResult AddStock(int productId, [Range(1, 10000)] int amountToAdd)

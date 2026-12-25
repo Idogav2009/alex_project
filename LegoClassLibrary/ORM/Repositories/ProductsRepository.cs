@@ -5,9 +5,7 @@ using LegoClassLibrary.ViewModels.Customer;
 
 namespace LegoClassLibrary.ORM.Repositories
 {
-    /// <summary>
-    /// Products table. Screens: 1, 2, 6, 7, 9, 11, 12, 13, 15, 16.
-    /// </summary>
+    // Products table. Screens: 1, 2, 6, 7, 9, 11, 12, 13, 15, 16.
     public class ProductsRepository : Repository, IRepository<Products>
     {
         private const string Columns = "productID, categoryId, ProductName, Price, StoceQuantity, ImageUrl";
@@ -16,7 +14,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- CRUD ----------
 
-        /// <summary>13.4 - Adds a product.</summary>
+        // 13.4 - Adds a product.
         public bool Create(Products model)
         {
             string sql = "INSERT INTO Products (categoryId, ProductName, Price, StoceQuantity, ImageUrl) " +
@@ -32,7 +30,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return true;
         }
 
-        /// <summary>13.5 - Updates a product.</summary>
+        // 13.5 - Updates a product.
         public bool Update(Products model)
         {
             string sql = "UPDATE Products SET categoryId = @CategoryId, ProductName = @ProductName, Price = @Price, " +
@@ -46,7 +44,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update(sql) > 0;
         }
 
-        /// <summary>12.5 - Deletes a product. Returns false if it was already sold.</summary>
+        // 12.5 - Deletes a product. Returns false if it was already sold.
         public bool Delete(int id)
         {
             if (IsInOrders(id))
@@ -57,14 +55,14 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Delete("DELETE FROM Products WHERE productID = @ProductId") > 0;
         }
 
-        /// <summary>13.2 - Product by id.</summary>
+        // 13.2 - Product by id.
         public Products? GetById(int id)
         {
             dbContext.AddParameter("@ProductId", id);
             return ReadSingle($"SELECT {Columns} FROM Products WHERE productID = @ProductId", modelsFactory.ProductsCreator);
         }
 
-        /// <summary>1.1 / 12.1 - All products.</summary>
+        // 1.1 / 12.1 - All products.
         public List<Products> GetAll()
         {
             return ReadList($"SELECT {Columns} FROM Products ORDER BY ProductName", modelsFactory.ProductsCreator);
@@ -72,7 +70,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- 1. Catalog ----------
 
-        /// <summary>1.3 - Products in a category.</summary>
+        // 1.3 - Products in a category.
         public List<Products> GetByCategory(int categoryId)
         {
             dbContext.AddParameter("@CategoryId", categoryId);
@@ -80,7 +78,7 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>1.4 - Products in a price range.</summary>
+        // 1.4 - Products in a price range.
         public List<Products> GetByPriceRange(decimal minPrice, decimal maxPrice)
         {
             dbContext.AddParameter("@MinPrice", minPrice);
@@ -89,7 +87,7 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>1.5 - Products by category and price.</summary>
+        // 1.5 - Products by category and price.
         public List<Products> GetByCategoryAndPrice(int categoryId, decimal minPrice, decimal maxPrice)
         {
             dbContext.AddParameter("@CategoryId", categoryId);
@@ -100,7 +98,7 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>1.6 / 12.2 - Search by part of the name.</summary>
+        // 1.6 / 12.2 - Search by part of the name.
         public List<Products> SearchByName(string text)
         {
             dbContext.AddParameter("@Text", text);
@@ -108,7 +106,7 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>1.7 - Lowest and highest price.</summary>
+        // 1.7 - Lowest and highest price.
         public (decimal Min, decimal Max) GetPriceBounds()
         {
             using var reader = dbContext.Select("SELECT MIN(Price) AS MinPrice, MAX(Price) AS MaxPrice FROM Products");
@@ -117,7 +115,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- 2. Product details ----------
 
-        /// <summary>2.1 - Product and its category.</summary>
+        // 2.1 - Product and its category.
         public ProductDetailsViewModel? GetDetails(int productId)
         {
             string sql = "SELECT p.productID, p.categoryId, p.ProductName, p.Price, p.StoceQuantity, p.ImageUrl, " +
@@ -135,7 +133,7 @@ namespace LegoClassLibrary.ORM.Repositories
             };
         }
 
-        /// <summary>2.2 - Up to 4 more products from the same category, in stock.</summary>
+        // 2.2 - Up to 4 more products from the same category, in stock.
         public List<Products> GetRelated(int categoryId, int productId)
         {
             dbContext.AddParameter("@CategoryId", categoryId);
@@ -147,7 +145,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- 6. Cart / 7. Checkout ----------
 
-        /// <summary>6.4 - Quantity in stock (-1 if there is no such product).</summary>
+        // 6.4 - Quantity in stock (-1 if there is no such product).
         public int GetStock(int productId)
         {
             dbContext.AddParameter("@ProductId", productId);
@@ -155,7 +153,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return value == null ? -1 : Convert.ToInt32(value);
         }
 
-        /// <summary>7.6 - Lowers the stock by the cart. Returns the number of updated products.</summary>
+        // 7.6 - Lowers the stock by the cart. Returns the number of updated products.
         public int DecreaseStockByCart(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
@@ -164,7 +162,7 @@ namespace LegoClassLibrary.ORM.Repositories
                                     "WHERE CartItem.UserId = @UserId AND Products.StoceQuantity >= CartItem.Quantity");
         }
 
-        /// <summary>15.6 - Returns the items of an order to stock.</summary>
+        // 15.6 - Returns the items of an order to stock.
         public int RestoreStockForOrder(int orderId)
         {
             dbContext.AddParameter("@OrderId", orderId);
@@ -175,7 +173,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- 9. Order history ----------
 
-        /// <summary>9.3 - Products the customer ordered.</summary>
+        // 9.3 - Products the customer ordered.
         public List<Products> GetInUserOrders(int userId)
         {
             string sql = "SELECT DISTINCT p.productID, p.categoryId, p.ProductName, p.Price, p.StoceQuantity, p.ImageUrl " +
@@ -187,17 +185,17 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- 11. Dashboard / 12. Products / 16. Low stock ----------
 
-        /// <summary>11.1 - Number of products.</summary>
+        // 11.1 - Number of products.
         public int Count() => ReadInt("SELECT COUNT(*) FROM Products");
 
-        /// <summary>11.3 / 16.2 - Number of products with low stock.</summary>
+        // 11.3 / 16.2 - Number of products with low stock.
         public int CountLowStock(int threshold)
         {
             dbContext.AddParameter("@Threshold", threshold);
             return ReadInt("SELECT COUNT(*) FROM Products WHERE StoceQuantity <= @Threshold");
         }
 
-        /// <summary>12.3 - Changes price and stock.</summary>
+        // 12.3 - Changes price and stock.
         public bool UpdatePriceAndStock(int productId, decimal price, int stockQuantity)
         {
             dbContext.AddParameter("@Price", price);
@@ -206,14 +204,14 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update("UPDATE Products SET Price = @Price, StoceQuantity = @StockQuantity WHERE productID = @ProductId") > 0;
         }
 
-        /// <summary>12.4 - Checks if the product was ordered.</summary>
+        // 12.4 - Checks if the product was ordered.
         public bool IsInOrders(int productId)
         {
             dbContext.AddParameter("@ProductId", productId);
             return ReadInt("SELECT COUNT(*) FROM OrderItems WHERE ProductId = @ProductId") > 0;
         }
 
-        /// <summary>13.3 - Checks if another product has this name (id 0 for a new one).</summary>
+        // 13.3 - Checks if another product has this name (id 0 for a new one).
         public bool IsNameExists(string productName, int productId)
         {
             dbContext.AddParameter("@ProductName", productName);
@@ -221,7 +219,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadInt("SELECT COUNT(*) FROM Products WHERE ProductName = @ProductName AND productID <> @ProductId") > 0;
         }
 
-        /// <summary>13.6 - Changes the picture.</summary>
+        // 13.6 - Changes the picture.
         public bool UpdateImage(int productId, string imageUrl)
         {
             dbContext.AddParameter("@ImageUrl", imageUrl);
@@ -229,7 +227,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update("UPDATE Products SET ImageUrl = @ImageUrl WHERE productID = @ProductId") > 0;
         }
 
-        /// <summary>16.1 - Products with low stock, lowest first.</summary>
+        // 16.1 - Products with low stock, lowest first.
         public List<Products> GetLowStock(int threshold)
         {
             dbContext.AddParameter("@Threshold", threshold);
@@ -237,14 +235,14 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>16.3 - Products that are out of stock.</summary>
+        // 16.3 - Products that are out of stock.
         public List<Products> GetOutOfStock()
         {
             return ReadList($"SELECT {Columns} FROM Products WHERE StoceQuantity = 0 ORDER BY ProductName",
                             modelsFactory.ProductsCreator);
         }
 
-        /// <summary>16.4 - Adds items to stock.</summary>
+        // 16.4 - Adds items to stock.
         public bool AddStock(int productId, int amountToAdd)
         {
             dbContext.AddParameter("@AmountToAdd", amountToAdd);

@@ -12,10 +12,8 @@ using LegoClassLibrary.ViewModels.Customer;
 
 namespace TestApp
 {
-    /// <summary>
-    /// Checks that the whole project works: database, ORM and Web Service.
-    /// Runs on a copy of the database, so the real data does not change.
-    /// </summary>
+    // Checks that the whole project works: database, ORM and Web Service.
+    // Runs on a copy of the database, so the real data does not change.
     public class Program
     {
         private const string Address = "http://localhost:5999";
@@ -126,7 +124,7 @@ namespace TestApp
 
         // ---------- Registered: screens 4-9 ----------
 
-        /// <summary>Returns the id of the new order.</summary>
+        // Returns the id of the new order.
         private static async Task<int> TestRegistered()
         {
             Title("Registered customer");
@@ -235,7 +233,7 @@ namespace TestApp
 
         // ---------- Help functions ----------
 
-        /// <summary>Copies the database to a temp folder and returns the new path.</summary>
+        // Copies the database to a temp folder and returns the new path.
         private static string CopyDatabase()
         {
             DirectoryInfo? dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -253,7 +251,7 @@ namespace TestApp
             throw new FileNotFoundException("Database file not found");
         }
 
-        /// <summary>Starts the Web Service and waits until it answers.</summary>
+        // Starts the Web Service and waits until it answers.
         private static async Task StartWebService(string dbPath)
         {
             Title("Web Service");
@@ -282,7 +280,7 @@ namespace TestApp
             throw new Exception("Web Service did not start");
         }
 
-        /// <summary>Each client has its own cookies, like a different browser.</summary>
+        // Each client has its own cookies, like a different browser.
         private static HttpClient NewClient()
         {
             return new HttpClient { BaseAddress = new Uri(Address + "/api/") };

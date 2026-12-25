@@ -2,29 +2,27 @@ using System.Data;
 
 namespace LegoClassLibrary.ORM.DataAccess
 {
-    /// <summary>
-    /// Actions for working with the database.
-    /// The repositories use this interface, so the database can be replaced.
-    /// </summary>
+    // Actions for working with the database.
+    // The repositories use this interface, so the database can be replaced.
     public interface IDbContext : IDisposable
     {
         void OpenConnection();
         void CloseConnection();
 
-        /// <summary>Adds a parameter to the next query. The order is important.</summary>
+        // Adds a parameter to the next query. The order is important.
         void AddParameter(string name, object? value);
 
-        /// <summary>Returns rows. Close the reader before the next query.</summary>
+        // Returns rows. Close the reader before the next query.
         IDataReader Select(string sql);
 
-        /// <summary>Returns one value (like COUNT or SUM), or null.</summary>
+        // Returns one value (like COUNT or SUM), or null.
         object? SelectScalar(string sql);
 
         int Insert(string sql);
         int Update(string sql);
         int Delete(string sql);
 
-        /// <summary>Id of the last row that was added.</summary>
+        // Id of the last row that was added.
         int GetLastInsertId();
 
         void BeginTransaction();

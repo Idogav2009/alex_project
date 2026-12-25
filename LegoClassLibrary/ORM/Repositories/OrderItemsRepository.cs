@@ -4,10 +4,8 @@ using LegoClassLibrary.ORM.Factory;
 
 namespace LegoClassLibrary.ORM.Repositories
 {
-    /// <summary>
-    /// OrderItems table. It has two keys, so it does not use IRepository.
-    /// Screens: 7.5, 8.2, 9.2, 9.4, 15.3.
-    /// </summary>
+    // OrderItems table. It has two keys, so it does not use IRepository.
+    // Screens: 7.5, 8.2, 9.2, 9.4, 15.3.
     public class OrderItemsRepository : Repository
     {
         private const string Columns = "OrderId, ProductId, Quantity, UnitPrice";
@@ -24,7 +22,7 @@ namespace LegoClassLibrary.ORM.Repositories
                                     "VALUES (@OrderId, @ProductId, @Quantity, @UnitPrice)") > 0;
         }
 
-        /// <summary>7.5 - Copies the cart to the order. Returns the number of added rows.</summary>
+        // 7.5 - Copies the cart to the order. Returns the number of added rows.
         public int CreateFromCart(int orderId, int userId)
         {
             dbContext.AddParameter("@OrderId", orderId);
@@ -35,14 +33,14 @@ namespace LegoClassLibrary.ORM.Repositories
                                     "WHERE ci.UserId = @UserId");
         }
 
-        /// <summary>15.3 - Items of an order (for admin).</summary>
+        // 15.3 - Items of an order (for admin).
         public List<OrderItems> GetByOrder(int orderId)
         {
             dbContext.AddParameter("@OrderId", orderId);
             return ReadList($"SELECT {Columns} FROM OrderItems WHERE OrderId = @OrderId", modelsFactory.OrderItemsCreator);
         }
 
-        /// <summary>8.2 / 9.2 - Items of the customer's order.</summary>
+        // 8.2 / 9.2 - Items of the customer's order.
         public List<OrderItems> GetByOrderForUser(int orderId, int userId)
         {
             dbContext.AddParameter("@OrderId", orderId);
@@ -52,7 +50,7 @@ namespace LegoClassLibrary.ORM.Repositories
                             "WHERE oi.OrderId = @OrderId AND o.UserId = @UserId", modelsFactory.OrderItemsCreator);
         }
 
-        /// <summary>9.4 - Items of all the customer's orders.</summary>
+        // 9.4 - Items of all the customer's orders.
         public List<OrderItems> GetByUser(int userId)
         {
             dbContext.AddParameter("@UserId", userId);

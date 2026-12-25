@@ -4,10 +4,8 @@ using LegoClassLibrary.ORM.Factory;
 
 namespace LegoClassLibrary.ORM.Repositories
 {
-    /// <summary>
-    /// Base class of all the repositories.
-    /// Turns query results into models.
-    /// </summary>
+    // Base class of all the repositories.
+    // Turns query results into models.
     public abstract class Repository
     {
         protected readonly IDbContext dbContext;
@@ -19,7 +17,7 @@ namespace LegoClassLibrary.ORM.Repositories
             this.modelsFactory = modelsFactory;
         }
 
-        /// <summary>Runs a query and returns a list of models.</summary>
+        // Runs a query and returns a list of models.
         protected List<T> ReadList<T>(string sql, ICreator<T> creator)
         {
             List<T> list = new List<T>();
@@ -31,7 +29,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return list;
         }
 
-        /// <summary>Returns the first row, or null.</summary>
+        // Returns the first row, or null.
         protected T? ReadSingle<T>(string sql, ICreator<T> creator) where T : class
         {
             using IDataReader reader = dbContext.Select(sql);

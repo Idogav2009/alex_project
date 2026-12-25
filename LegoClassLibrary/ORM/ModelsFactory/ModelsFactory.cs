@@ -1,9 +1,7 @@
 namespace LegoClassLibrary.ORM.Factory
 {
-    /// <summary>
-    /// Holds all the creators.
-    /// Each creator is made once, on first use.
-    /// </summary>
+    // Holds all the creators.
+    // Each creator is made once, on first use.
     public class ModelsFactory
     {
         private UsersCreator? usersCreator;

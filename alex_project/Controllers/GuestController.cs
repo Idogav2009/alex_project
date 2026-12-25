@@ -6,16 +6,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace alex_project.Controllers
 {
-    /// <summary>
-    /// Guest actions (user that is not logged in). One action for each screen, 1 to 3.
-    /// Objects are changed to JSON and back automatically.
-    /// A bad request gets error 400 before the action runs.
-    /// </summary>
+    // Guest actions (user that is not logged in). One action for each screen, 1 to 3.
+    // Objects are changed to JSON and back automatically.
+    // A bad request gets error 400 before the action runs.
     [ApiController]
     [Route("api/[controller]/[action]")]
     public class GuestController : ControllerBase
     {
-        /// <summary>Screen 1: catalog. All filters are optional.</summary>
+        // Screen 1: catalog. All filters are optional.
         [HttpGet]
         public ActionResult<ProductCatalogViewModel> GetProductCatalog(
             int? categoryId, decimal? minPrice, decimal? maxPrice, string? searchText)
@@ -52,7 +50,7 @@ namespace alex_project.Controllers
             };
         }
 
-        /// <summary>Screen 2: product details and more products from the same category.</summary>
+        // Screen 2: product details and more products from the same category.
         [HttpGet]
         public ActionResult<ProductDetailsViewModel> GetProductDetails(int productId)
         {
@@ -66,7 +64,7 @@ namespace alex_project.Controllers
             return viewModel;
         }
 
-        /// <summary>Screen 3: register. Returns the new user id.</summary>
+        // Screen 3: register. Returns the new user id.
         [HttpPost]
         public ActionResult<int> Register(RegisterViewModel viewModel)
         {

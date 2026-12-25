@@ -2,9 +2,7 @@ using LegoClassLibrary.Models;
 
 namespace LegoClassLibrary.ViewModels.Customer
 {
-    /// <summary>
-    /// Screen 8: the new order, its items and its status.
-    /// </summary>
+    // Screen 8: the new order, its items and its status.
     public class OrderConfirmationViewModel
     {
         public Orders Order { get; set; } = new Orders();

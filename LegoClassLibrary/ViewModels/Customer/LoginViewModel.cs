@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace LegoClassLibrary.ViewModels.Customer
 {
-    /// <summary>
-    /// Screen 4: login.
-    /// </summary>
+    // Screen 4: login.
     public class LoginViewModel
     {
         [Required(ErrorMessage = "Email is required")]

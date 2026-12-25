@@ -4,16 +4,14 @@ using LegoClassLibrary.ORM.Factory;
 
 namespace LegoClassLibrary.ORM.Repositories
 {
-    /// <summary>
-    /// Categories table. Screens: 1 catalog, 13 product editor, 14 categories.
-    /// </summary>
+    // Categories table. Screens: 1 catalog, 13 product editor, 14 categories.
     public class CategoriesRepository : Repository, IRepository<Categories>
     {
         private const string Columns = "CategoryId, CategoryName, Description";
 
         public CategoriesRepository(IDbContext dbContext, ModelsFactory modelsFactory) : base(dbContext, modelsFactory) { }
 
-        /// <summary>14.3 - Adds a category.</summary>
+        // 14.3 - Adds a category.
         public bool Create(Categories model)
         {
             dbContext.AddParameter("@CategoryName", model.CategoryName);
@@ -24,7 +22,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return true;
         }
 
-        /// <summary>14.4 - Updates a category.</summary>
+        // 14.4 - Updates a category.
         public bool Update(Categories model)
         {
             dbContext.AddParameter("@CategoryName", model.CategoryName);
@@ -34,7 +32,7 @@ namespace LegoClassLibrary.ORM.Repositories
                                     "WHERE CategoryId = @CategoryId") > 0;
         }
 
-        /// <summary>14.6 - Deletes a category. Returns false if it has products.</summary>
+        // 14.6 - Deletes a category. Returns false if it has products.
         public bool Delete(int id)
         {
             if (CountProducts(id) > 0)
@@ -49,13 +47,13 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadSingle($"SELECT {Columns} FROM Categories WHERE CategoryId = @CategoryId", modelsFactory.CategoriesCreator);
         }
 
-        /// <summary>1.2 / 13.1 / 14.1 - All categories by name.</summary>
+        // 1.2 / 13.1 / 14.1 - All categories by name.
         public List<Categories> GetAll()
         {
             return ReadList($"SELECT {Columns} FROM Categories ORDER BY CategoryName", modelsFactory.CategoriesCreator);
         }
 
-        /// <summary>14.1 - All categories with the number of products in each.</summary>
+        // 14.1 - All categories with the number of products in each.
         public List<(Categories Category, int ProductsCount)> GetAllWithProductsCount()
         {
             string sql = "SELECT c.CategoryId, c.CategoryName, c.Description, " +
@@ -70,7 +68,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return list;
         }
 
-        /// <summary>14.2 - Checks if another category has this name (id 0 for a new one).</summary>
+        // 14.2 - Checks if another category has this name (id 0 for a new one).
         public bool IsNameExists(string categoryName, int categoryId)
         {
             dbContext.AddParameter("@CategoryName", categoryName);
@@ -78,7 +76,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadInt("SELECT COUNT(*) FROM Categories WHERE CategoryName = @CategoryName AND CategoryId <> @CategoryId") > 0;
         }
 
-        /// <summary>14.5 - Number of products in the category.</summary>
+        // 14.5 - Number of products in the category.
         public int CountProducts(int categoryId)
         {
             dbContext.AddParameter("@CategoryId", categoryId);

@@ -3,9 +3,7 @@ using LegoClassLibrary.Models;
 
 namespace LegoClassLibrary.ViewModels.Customer
 {
-    /// <summary>
-    /// Screen 5: user details and number of orders.
-    /// </summary>
+    // Screen 5: user details and number of orders.
     public class ProfileViewModel
     {
         public Users User { get; set; }

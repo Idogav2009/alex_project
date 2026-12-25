@@ -3,9 +3,7 @@ using LegoClassLibrary.Models;
 
 namespace LegoClassLibrary.ORM.Factory
 {
-    /// <summary>
-    /// If the query has product columns, fills Product too.
-    /// </summary>
+    // If the query has product columns, fills Product too.
     public class CartItemCreator : ICreator<CartItem>
     {
         private readonly ProductsCreator productsCreator;

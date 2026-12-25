@@ -3,9 +3,7 @@ using LegoClassLibrary.ORM.Factory;
 
 namespace LegoClassLibrary.ORM.Repositories
 {
-    /// <summary>
-    /// Orders table. Screens: 7 checkout, 8 confirmation, 9 history, 11 dashboard, 15 orders queue.
-    /// </summary>
+    // Orders table. Screens: 7 checkout, 8 confirmation, 9 history, 11 dashboard, 15 orders queue.
     public class OrdersRepository : Repository, IRepository<Orders>
     {
         // Values from the OrderStatus table
@@ -18,7 +16,7 @@ namespace LegoClassLibrary.ORM.Repositories
         public const int StatusRefunded = 9;
         public const int StatusOnHold = 10;
 
-        /// <summary>Open orders = not shipped yet.</summary>
+        // Open orders = not shipped yet.
         private const string OpenStatuses = "1, 2, 3, 4, 10";
         private const string Columns = "OrderId, UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId";
 
@@ -26,7 +24,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- CRUD ----------
 
-        /// <summary>7.3 - Adds an order with the current date.</summary>
+        // 7.3 - Adds an order with the current date.
         public bool Create(Orders model)
         {
             string sql = "INSERT INTO Orders (UserId, OrderDate, TotalAmount, ShippingAddress, OrderStatusId) " +
@@ -41,7 +39,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return true;
         }
 
-        /// <summary>Updates the address and status.</summary>
+        // Updates the address and status.
         public bool Update(Orders model)
         {
             dbContext.AddParameter("@ShippingAddress", model.ShippingAddress);
@@ -51,7 +49,7 @@ namespace LegoClassLibrary.ORM.Repositories
                                     "WHERE OrderId = @OrderId") > 0;
         }
 
-        /// <summary>Deletes an order and its items. Does not change the stock.</summary>
+        // Deletes an order and its items. Does not change the stock.
         public bool Delete(int id)
         {
             dbContext.AddParameter("@OrderId", id);
@@ -60,7 +58,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Delete("DELETE FROM Orders WHERE OrderId = @OrderId") > 0;
         }
 
-        /// <summary>Order by id (for admin).</summary>
+        // Order by id (for admin).
         public Orders? GetById(int id)
         {
             dbContext.AddParameter("@OrderId", id);
@@ -74,7 +72,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- 8. Confirmation / 9. History ----------
 
-        /// <summary>8.1 - The customer's order, or null if it is not theirs.</summary>
+        // 8.1 - The customer's order, or null if it is not theirs.
         public Orders? GetByIdForUser(int orderId, int userId)
         {
             dbContext.AddParameter("@OrderId", orderId);
@@ -83,7 +81,7 @@ namespace LegoClassLibrary.ORM.Repositories
                               modelsFactory.OrdersCreator);
         }
 
-        /// <summary>9.1 - The customer's orders, newest first.</summary>
+        // 9.1 - The customer's orders, newest first.
         public List<Orders> GetByUser(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
@@ -93,10 +91,10 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- 11. Dashboard ----------
 
-        /// <summary>11.2 - Number of open orders.</summary>
+        // 11.2 - Number of open orders.
         public int CountOpen() => ReadInt($"SELECT COUNT(*) FROM Orders WHERE OrderStatusId IN ({OpenStatuses})");
 
-        /// <summary>11.4 - Total income, without cancelled and refunded orders.</summary>
+        // 11.4 - Total income, without cancelled and refunded orders.
         public decimal GetTotalRevenue()
         {
             dbContext.AddParameter("@Cancelled", StatusCancelled);
@@ -104,7 +102,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return ReadDecimal("SELECT SUM(TotalAmount) FROM Orders WHERE OrderStatusId NOT IN (@Cancelled, @Refunded)");
         }
 
-        /// <summary>11.5 - New orders since the last check.</summary>
+        // 11.5 - New orders since the last check.
         public List<Orders> GetNewOrders(int lastSeenOrderId)
         {
             dbContext.AddParameter("@LastSeenOrderId", lastSeenOrderId);
@@ -114,21 +112,21 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- 15. Orders queue (FIFO) ----------
 
-        /// <summary>15.1 - Open orders, oldest first.</summary>
+        // 15.1 - Open orders, oldest first.
         public Queue<Orders> GetOpenOrdersQueue()
         {
             return new Queue<Orders>(ReadList($"SELECT {Columns} FROM Orders WHERE OrderStatusId IN ({OpenStatuses}) " +
                                               "ORDER BY OrderDate ASC, OrderId ASC", modelsFactory.OrdersCreator));
         }
 
-        /// <summary>15.2 - The next order in the queue.</summary>
+        // 15.2 - The next order in the queue.
         public Orders? GetNextInQueue()
         {
             return ReadSingle($"SELECT TOP 1 {Columns} FROM Orders WHERE OrderStatusId IN ({OpenStatuses}) " +
                               "ORDER BY OrderDate ASC, OrderId ASC", modelsFactory.OrdersCreator);
         }
 
-        /// <summary>15.5 - Changes the status.</summary>
+        // 15.5 - Changes the status.
         public bool UpdateStatus(int orderId, int orderStatusId)
         {
             dbContext.AddParameter("@OrderStatusId", orderStatusId);
@@ -136,7 +134,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update("UPDATE Orders SET OrderStatusId = @OrderStatusId WHERE OrderId = @OrderId") > 0;
         }
 
-        /// <summary>15.6 - Marks the order as cancelled, if it was not cancelled or refunded.</summary>
+        // 15.6 - Marks the order as cancelled, if it was not cancelled or refunded.
         public bool MarkCancelled(int orderId)
         {
             dbContext.AddParameter("@Cancelled", StatusCancelled);
@@ -147,7 +145,7 @@ namespace LegoClassLibrary.ORM.Repositories
                                     "WHERE OrderId = @OrderId AND OrderStatusId NOT IN (@Cancelled2, @Refunded)") > 0;
         }
 
-        /// <summary>15.7 - Orders by status.</summary>
+        // 15.7 - Orders by status.
         public List<Orders> GetByStatus(int orderStatusId)
         {
             dbContext.AddParameter("@OrderStatusId", orderStatusId);

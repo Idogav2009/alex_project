@@ -2,9 +2,7 @@ using LegoClassLibrary.Models;
 
 namespace LegoClassLibrary.ViewModels.Admin
 {
-    /// <summary>
-    /// Screen 12: products list and search.
-    /// </summary>
+    // Screen 12: products list and search.
     public class ProductsManagementViewModel
     {
         public List<Products> Products { get; set; }

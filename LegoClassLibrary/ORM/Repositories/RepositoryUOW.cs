@@ -4,15 +4,13 @@ using LegoClassLibrary.ORM.Factory;
 
 namespace LegoClassLibrary.ORM.Repositories
 {
-    /// <summary>
-    /// Unit of Work: one place to reach all the repositories.
-    /// They all share one connection,
-    /// so an action on a few tables can run in one transaction.
-    ///
-    /// Example:
-    ///     using RepositoryUOW uow = new RepositoryUOW();
-    ///     List&lt;Products&gt; products = uow.ProductsRepository.GetAll();
-    /// </summary>
+    // Unit of Work: one place to reach all the repositories.
+    // They all share one connection,
+    // so an action on a few tables can run in one transaction.
+    //
+    // Example:
+    //     using RepositoryUOW uow = new RepositoryUOW();
+    //     List<Products> products = uow.ProductsRepository.GetAll();
     public class RepositoryUOW : IDisposable
     {
         private readonly IDbContext dbContext;
@@ -52,10 +50,8 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ===================== Actions on a few tables =====================
 
-        /// <summary>
-        /// 6.3-6.6 - Adds to the cart. If the product is already there, the quantity grows.
-        /// Returns false if there is not enough stock.
-        /// </summary>
+        // 6.3-6.6 - Adds to the cart. If the product is already there, the quantity grows.
+        // Returns false if there is not enough stock.
         public bool AddToCart(int userId, int productId, int quantity)
         {
             CartItem? existing = CartItemsRepository.GetByProduct(userId, productId);
@@ -72,11 +68,9 @@ namespace LegoClassLibrary.ORM.Repositories
             return CartItemsRepository.Create(new CartItem { UserId = userId, ProductId = productId, Quantity = quantity });
         }
 
-        /// <summary>
-        /// 7.2-7.7 - Places an order in one transaction:
-        /// checks stock, creates the order, copies the cart, lowers the stock, empties the cart.
-        /// Returns the order id, or 0 if it failed. If it failed nothing is saved.
-        /// </summary>
+        // 7.2-7.7 - Places an order in one transaction:
+        // checks stock, creates the order, copies the cart, lowers the stock, empties the cart.
+        // Returns the order id, or 0 if it failed. If it failed nothing is saved.
         public int PlaceOrder(int userId, string shippingAddress, out string errorMessage)
         {
             errorMessage = string.Empty;
@@ -135,7 +129,7 @@ namespace LegoClassLibrary.ORM.Repositories
             }
         }
 
-        /// <summary>15.6 - Cancels an order and returns the items to stock.</summary>
+        // 15.6 - Cancels an order and returns the items to stock.
         public bool CancelOrder(int orderId)
         {
             BeginTransaction();

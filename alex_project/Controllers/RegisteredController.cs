@@ -11,22 +11,20 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace alex_project.Controllers
 {
-    /// <summary>
-    /// Registered customer actions. One address for each screen, 4 to 9.
-    /// GET returns the screen data. POST, PUT and DELETE send changes.
-    /// The user id comes from the login cookie, not from the request.
-    /// </summary>
+    // Registered customer actions. One address for each screen, 4 to 9.
+    // GET returns the screen data. POST, PUT and DELETE send changes.
+    // The user id comes from the login cookie, not from the request.
     [ApiController]
     [Route("api/[controller]/[action]")]
     [Authorize(Roles = "Registered")]
     public class RegisteredController : ControllerBase
     {
-        /// <summary>Id of the logged in user.</summary>
+        // Id of the logged in user.
         private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
         // ---------- Screen 4: login ----------
 
-        /// <summary>Login. Returns the user id.</summary>
+        // Login. Returns the user id.
         [HttpPost]
         [AllowAnonymous]
         public async Task<ActionResult<int>> Login(LoginViewModel viewModel)
@@ -44,7 +42,7 @@ namespace alex_project.Controllers
             return user.UserId;
         }
 
-        /// <summary>Logout.</summary>
+        // Logout.
         [HttpDelete]
         [ActionName("Login")]
         public async Task<IActionResult> Logout()
@@ -71,7 +69,7 @@ namespace alex_project.Controllers
             };
         }
 
-        /// <summary>Saves user details, and the password if a new one was sent.</summary>
+        // Saves user details, and the password if a new one was sent.
         [HttpPost]
         public IActionResult Profile(ProfileViewModel viewModel)
         {
@@ -116,7 +114,7 @@ namespace alex_project.Controllers
             };
         }
 
-        /// <summary>Adds a product to the cart. If it is already there, the quantity grows.</summary>
+        // Adds a product to the cart. If it is already there, the quantity grows.
         [HttpPost]
         public IActionResult Cart(CartItem item)
         {
@@ -129,7 +127,7 @@ namespace alex_project.Controllers
             return Ok();
         }
 
-        /// <summary>Changes the quantity of a product in the cart.</summary>
+        // Changes the quantity of a product in the cart.
         [HttpPut]
         [ActionName("Cart")]
         public IActionResult UpdateCart(CartItem item)
@@ -147,7 +145,7 @@ namespace alex_project.Controllers
             return Ok();
         }
 
-        /// <summary>Removes a product from the cart.</summary>
+        // Removes a product from the cart.
         [HttpDelete]
         [ActionName("Cart")]
         public IActionResult RemoveFromCart(int cartItemId)
@@ -182,7 +180,7 @@ namespace alex_project.Controllers
             };
         }
 
-        /// <summary>Places the order. The card is not saved. Returns the order id.</summary>
+        // Places the order. The card is not saved. Returns the order id.
         [HttpPost]
         public ActionResult<int> Checkout(CheckoutViewModel viewModel)
         {

@@ -4,10 +4,8 @@ using LegoClassLibrary.ORM.Factory;
 
 namespace LegoClassLibrary.ORM.Repositories
 {
-    /// <summary>
-    /// CartItem table. Screens: 6 cart, 7 checkout.
-    /// Customer queries check UserId, so a customer can't touch another cart.
-    /// </summary>
+    // CartItem table. Screens: 6 cart, 7 checkout.
+    // Customer queries check UserId, so a customer can't touch another cart.
     public class CartItemsRepository : Repository, IRepository<CartItem>
     {
         private const string JoinColumns = "ci.CartItemId, ci.UserId, ci.ProductId, ci.Quantity, " +
@@ -18,7 +16,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- CRUD ----------
 
-        /// <summary>6.5 - Adds a row to the cart, without checks.</summary>
+        // 6.5 - Adds a row to the cart, without checks.
         public bool Create(CartItem model)
         {
             dbContext.AddParameter("@UserId", model.UserId);
@@ -30,7 +28,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return true;
         }
 
-        /// <summary>6.6 - Changes the quantity.</summary>
+        // 6.6 - Changes the quantity.
         public bool Update(CartItem model)
         {
             dbContext.AddParameter("@Quantity", model.Quantity);
@@ -39,7 +37,7 @@ namespace LegoClassLibrary.ORM.Repositories
             return dbContext.Update("UPDATE CartItem SET Quantity = @Quantity WHERE CartItemId = @CartItemId AND UserId = @UserId") > 0;
         }
 
-        /// <summary>Deletes a row by id.</summary>
+        // Deletes a row by id.
         public bool Delete(int id)
         {
             dbContext.AddParameter("@CartItemId", id);
@@ -59,28 +57,28 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- 6. Cart ----------
 
-        /// <summary>6.1 - The customer's cart, with product details.</summary>
+        // 6.1 - The customer's cart, with product details.
         public List<CartItem> GetByUser(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
             return ReadList($"SELECT {JoinColumns} {JoinFrom} WHERE ci.UserId = @UserId", modelsFactory.CartItemCreator);
         }
 
-        /// <summary>6.2 - Total price of the cart.</summary>
+        // 6.2 - Total price of the cart.
         public decimal GetTotal(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
             return ReadDecimal($"SELECT SUM(ci.Quantity * p.Price) {JoinFrom} WHERE ci.UserId = @UserId");
         }
 
-        /// <summary>Number of rows in the cart.</summary>
+        // Number of rows in the cart.
         public int CountByUser(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
             return ReadInt("SELECT COUNT(*) FROM CartItem WHERE UserId = @UserId");
         }
 
-        /// <summary>6.3 - Finds a product in the cart.</summary>
+        // 6.3 - Finds a product in the cart.
         public CartItem? GetByProduct(int userId, int productId)
         {
             dbContext.AddParameter("@UserId", userId);
@@ -89,7 +87,7 @@ namespace LegoClassLibrary.ORM.Repositories
                               "WHERE UserId = @UserId AND ProductId = @ProductId", modelsFactory.CartItemCreator);
         }
 
-        /// <summary>6.7 - Removes a product from the cart.</summary>
+        // 6.7 - Removes a product from the cart.
         public bool RemoveFromCart(int cartItemId, int userId)
         {
             dbContext.AddParameter("@CartItemId", cartItemId);
@@ -99,7 +97,7 @@ namespace LegoClassLibrary.ORM.Repositories
 
         // ---------- 7. Checkout ----------
 
-        /// <summary>7.2 - Cart products without enough stock.</summary>
+        // 7.2 - Cart products without enough stock.
         public List<CartItem> GetOutOfStock(int userId)
         {
             dbContext.AddParameter("@UserId", userId);
@@ -107,7 +105,7 @@ namespace LegoClassLibrary.ORM.Repositories
                             modelsFactory.CartItemCreator);
         }
 
-        /// <summary>7.7 - Empties the cart. Returns the number of deleted rows.</summary>
+        // 7.7 - Empties the cart. Returns the number of deleted rows.
         public int ClearCart(int userId)
         {
             dbContext.AddParameter("@UserId", userId);

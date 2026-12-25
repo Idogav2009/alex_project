@@ -3,10 +3,8 @@ using LegoClassLibrary.Attributes;
 
 namespace LegoClassLibrary.ViewModels.Customer
 {
-    /// <summary>
-    /// Screen 3: the register form.
-    /// The password is hashed before it is saved.
-    /// </summary>
+    // Screen 3: the register form.
+    // The password is hashed before it is saved.
     public class RegisterViewModel
     {
         [Required(ErrorMessage = "Username is required")]

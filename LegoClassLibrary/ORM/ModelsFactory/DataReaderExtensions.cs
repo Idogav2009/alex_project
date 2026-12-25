@@ -2,12 +2,10 @@ using System.Data;
 
 namespace LegoClassLibrary.ORM.Factory
 {
-    /// <summary>
-    /// Reads values from a row. Handles NULL and missing columns.
-    /// </summary>
+    // Reads values from a row. Handles NULL and missing columns.
     public static class DataReaderExtensions
     {
-        /// <summary>Checks if the row has this column.</summary>
+        // Checks if the row has this column.
         public static bool HasColumn(this IDataRecord record, string column)
         {
             for (int i = 0; i < record.FieldCount; i++)

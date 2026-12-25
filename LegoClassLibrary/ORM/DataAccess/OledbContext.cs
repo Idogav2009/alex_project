@@ -6,11 +6,9 @@ using System.Data.OleDb;
 
 namespace LegoClassLibrary.ORM.DataAccess
 {
-    /// <summary>
-    /// Works with the Access database.
-    /// Holds one connection, the query parameters and the transaction.
-    /// The parameters are cleared after each query.
-    /// </summary>
+    // Works with the Access database.
+    // Holds one connection, the query parameters and the transaction.
+    // The parameters are cleared after each query.
     public class OledbContext : IDbContext
     {
         private const string DbFileName = "ido_gav_project.accdb";
@@ -27,13 +25,13 @@ namespace LegoClassLibrary.ORM.DataAccess
 
         // ===================== File location =====================
 
-        /// <summary>Sets the path of the database file.</summary>
+        // Sets the path of the database file.
         public static void SetDatabasePath(string dbPath)
         {
             connectionString = $"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={dbPath}";
         }
 
-        /// <summary>If no path was set, looks for the App_Data folder.</summary>
+        // If no path was set, looks for the App_Data folder.
         private static string GetConnectionString()
         {
             if (connectionString != null)
@@ -74,7 +72,7 @@ namespace LegoClassLibrary.ORM.DataAccess
             parameters.Add(new OleDbParameter(name, value ?? DBNull.Value));
         }
 
-        /// <summary>Creates a command with the parameters and clears the list.</summary>
+        // Creates a command with the parameters and clears the list.
         private OleDbCommand CreateCommand(string sql)
         {
             OpenConnection();
